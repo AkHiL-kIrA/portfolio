@@ -1,0 +1,4 @@
+# GitHub Pages settings. Files listed here are not published on the website.
+exclude:
+  - CLAUDE.md
+  - README.md
