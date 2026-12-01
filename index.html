@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K Sai Akhil</title>
+  <meta name="description" content="Games, tools and videos I build.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top">
+    <a class="logo" href="#home">ksaiakhil</a>
+    <nav>
+      <a href="#games">Games</a>
+      <a href="#videos">Videos</a>
+      <a href="#projects">Projects</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ===================== HOME ===================== -->
+    <section id="home" class="hero">
+      <h1>Hi, I'm Sai Akhil.</h1>
+      <p class="lead">
+        I build small games, tools and experiments, and I make videos about them.
+        This is where I keep all of it.
+      </p>
+      <p class="links">
+        <a href="https://github.com/AkHiL-kIrA" target="_blank" rel="noopener">GitHub</a>
+        <!-- Add your YouTube channel link here:
+        <a href="https://www.youtube.com/@YOUR_CHANNEL" target="_blank" rel="noopener">YouTube</a>
+        -->
+      </p>
+    </section>
+
+    <!-- ===================== GAMES ===================== -->
+    <section id="games">
+      <h2>Games</h2>
+      <div class="grid">
+
+        <article class="card">
+          <span class="tag soon">Coming soon</span>
+          <h3>Dub Party</h3>
+          <p>A voice-dubbing party game. Mute a clip, record your own voices, then watch the result.</p>
+          <!-- When solo mode is ready, put it in games/dub-party/ and use:
+          <a class="btn" href="games/dub-party/">Play</a>
+          -->
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===================== VIDEOS ===================== -->
+    <section id="videos">
+      <h2>Videos</h2>
+      <div class="grid">
+
+        <!-- TO ADD A VIDEO: copy this whole <article> block.
+             Replace VIDEO_ID with the part after "v=" in the YouTube link.
+             Example: youtube.com/watch?v=dQw4w9WgXcQ  ->  dQw4w9WgXcQ
+
+        <article class="card video">
+          <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
+                  title="Video title" loading="lazy" allowfullscreen
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          <h3>Video title</h3>
+        </article>
+        -->
+
+        <p class="empty">Videos coming soon.</p>
+
+      </div>
+    </section>
+
+    <!-- ===================== PROJECTS ===================== -->
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="grid">
+
+        <article class="card">
+          <span class="tag">Simulation</span>
+          <h3>FlyBrain</h3>
+          <p>A virtual fruit fly driven by its real brain wiring (connectome). It finds fruit using only simulated neurons.</p>
+          <!-- Add a demo video link or GitHub link here:
+          <a class="btn" href="LINK">Watch demo</a>
+          -->
+        </article>
+
+        <article class="card">
+          <span class="tag">AI</span>
+          <h3>Self-driving cars</h3>
+          <p>Cars learn to drive a track on their own, using a genetic algorithm and small neural networks.</p>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> K Sai Akhil</p>
+  </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
