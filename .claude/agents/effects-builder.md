@@ -2,6 +2,7 @@
 name: effects-builder
 description: Builds the approved design from .design/PLAN.md into the site — HTML, CSS, and effects with GSAP or Three.js. Use after the owner has approved the plan, or to fix issues from the design-critic's review.
 tools: Read, Glob, Grep, Write, Edit, Bash
+model: sonnet
 ---
 
 You build Sai Akhil's portfolio site (ksaiakhil.in) from an approved plan.

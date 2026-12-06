@@ -1,111 +1,229 @@
-/* ---------- Colors (light + dark) ---------- */
+/* ---------- Colors: a Nissl-stained slide (light) and the same slide
+   under a fluorescence microscope (dark). Flat colors only. ---------- */
 :root {
-  --bg: #fbfaf7;
-  --surface: #ffffff;
-  --text: #1c1b19;
-  --muted: #6b6862;
-  --border: #e6e2da;
-  --accent: #d9480f;
-  --accent-soft: #fde8dc;
+  --slide: #EEF0F5;   /* page background */
+  --ink: #221A42;     /* headings, body text */
+  --faded: #5E5682;   /* secondary text */
+  --stain: #B4ABD6;   /* resting neurons */
+  --spike: #D6246E;   /* firing signal, links, focus ring */
+  --header-h: 72px;
+  --pad: 24px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141413;
-    --surface: #1d1c1a;
-    --text: #ece9e2;
-    --muted: #9c988f;
-    --border: #2e2c29;
-    --accent: #ff8a4c;
-    --accent-soft: #3a2418;
+    --slide: #120E26;
+    --ink: #ECE8F7;
+    --faded: #A69FC4;
+    --stain: #3E3470;
+    --spike: #FF6FA3;
   }
 }
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--slide);
+  color: var(--ink);
+  font-family: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  font-weight: 400;
+  font-variation-settings: "CASL" 0;
+  -webkit-text-size-adjust: 100%;
 }
-a { color: var(--accent); }
-main, .top, footer {
-  max-width: 960px;
-  margin: 0 auto;
-  padding-left: 16px;
-  padding-right: 16px;
+h1, h2, h3 {
+  font-weight: 800;
+  font-variation-settings: "CASL" 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
+p { margin: 0; }
+::selection { background: var(--stain); color: var(--ink); }
+
+a {
+  color: var(--spike);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible {
+  outline: 2px solid var(--spike);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Placeholders for links that do not have an address yet: plain faded text.
+   Swap the <span class="placeholder"> for an <a href="..."> when ready. */
+.placeholder { color: var(--faded); font-weight: 400; }
 
 /* ---------- Header ---------- */
 .top {
+  max-width: 1040px;
+  height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 var(--pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 20px;
-  padding-bottom: 20px;
-}
-.logo {
-  font-weight: 700;
-  color: var(--text);
-  text-decoration: none;
-}
-nav { display: flex; gap: 20px; }
-nav a { color: var(--muted); text-decoration: none; }
-nav a:hover { color: var(--text); }
-
-/* ---------- Sections ---------- */
-section { padding: 48px 0; border-top: 1px solid var(--border); }
-section:first-child { border-top: 0; }
-h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; margin: 0 0 16px; }
-h2 { font-size: 1.5rem; margin: 0 0 24px; }
-h3 { font-size: 1.1rem; margin: 8px 0 6px; }
-.lead { font-size: 1.15rem; color: var(--muted); max-width: 40ch; margin: 0 0 20px; }
-.links { display: flex; gap: 20px; margin: 0; }
-.hero { padding: 64px 0; }
-
-/* ---------- Cards ---------- */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-}
-.card p { color: var(--muted); margin: 0 0 12px; }
-.tag {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 2px 10px;
-  border-radius: 99px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.tag.soon { background: var(--border); color: var(--muted); }
-.btn {
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--bg);
+.logo {
+  color: var(--ink);
+  font-weight: 800;
+  font-variation-settings: "CASL" 1;
+  letter-spacing: -0.02em;
+  font-size: 21px;
   text-decoration: none;
-  font-weight: 600;
+  padding: 8px 0;
 }
-.video { padding: 0; overflow: hidden; }
-.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
-.video h3 { padding: 12px 16px 16px; margin: 0; }
-.empty { color: var(--muted); margin: 0; }
+nav { display: flex; gap: 24px; }
+nav a {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 10px 0;
+}
+nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* ---------- Hero: the specimen slide ---------- */
+.hero {
+  position: relative;
+  min-height: max(520px, calc(100vh - var(--header-h)));
+  min-height: max(520px, calc(100svh - var(--header-h)));
+  display: flex;
+  align-items: flex-end;
+}
+.hero canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  visibility: hidden;            /* neurons.js shows it once the font is settled */
+}
+/* #neurons holds the resting network, #neurons-fx (on top) only the signals. */
+.hero-text {
+  position: relative;            /* sits above the canvas */
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 var(--pad) clamp(48px, 12vh, 120px);
+  pointer-events: none;          /* clicks around the text reach the neurons */
+}
+.hero-copy {
+  width: fit-content;
+  max-width: 100%;
+  pointer-events: auto;          /* the text itself stays selectable */
+}
+h1 {
+  font-size: clamp(48px, 9vw, 72px);
+  line-height: 1.0;
+  margin: 0 0 24px;
+}
+.lead {
+  font-size: 21px;
+  line-height: 1.45;
+  max-width: 40ch;
+  margin-bottom: 16px;
+}
+.links { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.links a, .links .placeholder { display: inline-block; padding: 10px 0; }
+.hint {
+  font-size: 16px;
+  color: var(--faded);
+  margin-top: 12px;
+}
+.hint[hidden] { display: none; }
+
+/* ---------- Sections: rows, not cards ---------- */
+.block {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 96px var(--pad) 0;
+}
+h2 {
+  font-size: 36px;
+  line-height: 1.15;
+  margin: 0 0 40px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  column-gap: 48px;
+  margin: 0 0 48px;
+}
+.row:last-child { margin-bottom: 0; }
+.row h3 {
+  font-size: 24px;
+  line-height: 1.25;
+  margin: 0;
+}
+.row-body { max-width: 62ch; }
+.row-link a, .row-link .placeholder { display: inline-block; padding: 8px 0; }
+.soon {
+  font-size: 16px;
+  font-weight: 400;
+  font-variation-settings: "CASL" 0;
+  letter-spacing: 0;
+  color: var(--faded);
+  margin-left: 12px;
+  white-space: nowrap;
+}
+
+/* ---------- Videos ---------- */
+.videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 32px;
+}
+.video { margin: 0; }
+.video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;             /* the only rounded corners on the page */
+  background: var(--stain);
+}
+.video figcaption { font-size: 16px; margin-top: 12px; }
+.empty { grid-column: 1 / -1; color: var(--faded); max-width: 62ch; }
 
 /* ---------- Footer ---------- */
-footer { padding-top: 32px; padding-bottom: 48px; color: var(--muted); font-size: 0.9rem; }
+footer.block {
+  padding-top: 120px;
+  padding-bottom: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  color: var(--faded);
+  font-size: 16px;
+}
 
-/* ---------- Phone ---------- */
-@media (max-width: 520px) {
-  nav { gap: 14px; font-size: 0.95rem; }
-  .hero { padding: 40px 0; }
+/* ---------- Phone: neurons on top, text below ---------- */
+@media (max-width: 640px) {
+  :root { --pad: 20px; --header-h: 60px; }
+  nav { gap: 16px; font-size: 16px; }
+  .logo { font-size: 18px; }
+
+  .hero { display: block; min-height: 0; }
+  .hero canvas {
+    height: clamp(240px, 50vh, 460px);
+    height: clamp(240px, 50svh, 460px);
+  }
+  .hero #neurons { position: relative; inset: auto; }
+  .hero #neurons-fx { inset: 0 auto auto 0; }
+  .hero-text { padding: 8px var(--pad) 32px; }
+  .lead { font-size: 18px; line-height: 1.55; }
+
+  .block { padding-top: 64px; }
+  h2 { margin-bottom: 24px; }
+  .row { grid-template-columns: minmax(0, 1fr); row-gap: 8px; margin-bottom: 40px; }
+  footer.block { padding-top: 80px; }
 }
