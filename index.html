@@ -3,19 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>K Sai Akhil</title>
-  <meta name="description" content="Games, tools and videos I build.">
+  <meta name="description" content="Small games and simulations by Sai Akhil, and videos about how they work.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL@400..800,0..1&display=swap">
   <link rel="stylesheet" href="style.css">
+  <!-- The neuron effect on the home screen. Delete this line to turn it off. -->
+  <script src="neurons.js" defer></script>
+  <noscript><style>#neurons, #neurons-fx { display: none; }</style></noscript>
 </head>
 <body>
 
   <header class="top">
     <a class="logo" href="#home">ksaiakhil</a>
     <nav>
+      <a href="#projects">Projects</a>
       <a href="#games">Games</a>
       <a href="#videos">Videos</a>
-      <a href="#projects">Projects</a>
     </nav>
   </header>
 
@@ -23,87 +30,122 @@
 
     <!-- ===================== HOME ===================== -->
     <section id="home" class="hero">
-      <h1>Hi, I'm Sai Akhil.</h1>
-      <p class="lead">
-        I build small games, tools and experiments, and I make videos about them.
-        This is where I keep all of it.
-      </p>
-      <p class="links">
-        <a href="https://github.com/AkHiL-kIrA" target="_blank" rel="noopener">GitHub</a>
-        <!-- Add your YouTube channel link here:
-        <a href="https://www.youtube.com/@YOUR_CHANNEL" target="_blank" rel="noopener">YouTube</a>
-        -->
-      </p>
-    </section>
-
-    <!-- ===================== GAMES ===================== -->
-    <section id="games">
-      <h2>Games</h2>
-      <div class="grid">
-
-        <article class="card">
-          <span class="tag soon">Coming soon</span>
-          <h3>Dub Party</h3>
-          <p>A voice-dubbing party game. Mute a clip, record your own voices, then watch the result.</p>
-          <!-- When solo mode is ready, put it in games/dub-party/ and use:
-          <a class="btn" href="games/dub-party/">Play</a>
-          -->
-        </article>
-
-      </div>
-    </section>
-
-    <!-- ===================== VIDEOS ===================== -->
-    <section id="videos">
-      <h2>Videos</h2>
-      <div class="grid">
-
-        <!-- TO ADD A VIDEO: copy this whole <article> block.
-             Replace VIDEO_ID with the part after "v=" in the YouTube link.
-             Example: youtube.com/watch?v=dQw4w9WgXcQ  ->  dQw4w9WgXcQ
-
-        <article class="card video">
-          <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
-                  title="Video title" loading="lazy" allowfullscreen
-                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
-          <h3>Video title</h3>
-        </article>
-        -->
-
-        <p class="empty">Videos coming soon.</p>
-
+      <!-- The neurons are drawn by neurons.js: the resting network on the
+           first canvas, the moving signals on the second. -->
+      <canvas id="neurons" aria-hidden="true"></canvas>
+      <canvas id="neurons-fx" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <div class="hero-copy">
+          <h1>Hi, I'm Sai&nbsp;Akhil.</h1>
+          <p class="lead">I build small games and simulations, like a fruit fly driven by its real brain wiring, and make videos about them.</p>
+          <p class="links">
+            <a href="https://github.com/AkHiL-kIrA" target="_blank" rel="noopener">GitHub</a>
+            <!-- TODO: owner to add YouTube channel link.
+                 Replace the <span class="placeholder"> line below with a link:
+                 <a href="https://www.youtube.com/@YOUR_CHANNEL" target="_blank" rel="noopener">YouTube</a> -->
+            <span class="placeholder">YouTube coming soon</span>
+          </p>
+          <!-- Shown by neurons.js only when the effect is running. -->
+          <p class="hint" id="neuron-hint" aria-hidden="true" hidden>Click a neuron to make it fire.</p>
+        </div>
       </div>
     </section>
 
     <!-- ===================== PROJECTS ===================== -->
-    <section id="projects">
+    <section id="projects" class="block">
       <h2>Projects</h2>
-      <div class="grid">
 
-        <article class="card">
-          <span class="tag">Simulation</span>
-          <h3>FlyBrain</h3>
+      <!-- TO ADD A PROJECT: copy one whole <article class="row"> block below.
+           Change the title (h3), the description (p) and the link.
+           If there is no link yet, delete the <p class="row-link"> line
+           (or keep a <span class="placeholder"> in it, like below). -->
+
+      <article class="row">
+        <h3>FlyBrain</h3>
+        <div class="row-body">
           <p>A virtual fruit fly driven by its real brain wiring (connectome). It finds fruit using only simulated neurons.</p>
-          <!-- Add a demo video link or GitHub link here:
-          <a class="btn" href="LINK">Watch demo</a>
-          -->
-        </article>
+          <!-- TODO: owner to add a FlyBrain demo video or GitHub link.
+               Replace the <span class="placeholder"> below with a link:
+               <a href="YOUR_URL">Watch demo</a> -->
+          <p class="row-link"><span class="placeholder">Demo coming soon</span></p>
+        </div>
+      </article>
 
-        <article class="card">
-          <span class="tag">AI</span>
-          <h3>Self-driving cars</h3>
+      <article class="row">
+        <h3>Self-driving cars</h3>
+        <div class="row-body">
           <p>Cars learn to drive a track on their own, using a genetic algorithm and small neural networks.</p>
-        </article>
+          <!-- TODO: owner to add a self-driving cars demo video or GitHub link.
+               Replace the <span class="placeholder"> below with a link:
+               <a href="YOUR_URL">Watch demo</a> -->
+          <p class="row-link"><span class="placeholder">Demo coming soon</span></p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ===================== GAMES ===================== -->
+    <section id="games" class="block">
+      <h2>Games</h2>
+
+      <!-- TO ADD A GAME: copy the <article class="row"> block below.
+           For a game that is not ready yet, put this next to the title:
+           <span class="soon">Coming soon</span>
+           and delete the <p class="row-link"> line. -->
+
+      <article class="row">
+        <h3>Dub Party <span class="soon">Coming soon</span></h3>
+        <div class="row-body">
+          <p>A voice-dubbing game. Mute a movie scene, read the lines, and hear yourself in the film. Use headphones.</p>
+          <!-- TODO: owner to show the Play link when ready. Delete the "Coming soon"
+               span above and add back this line:
+               <p class="row-link"><a href="games/dub-party/">Play</a></p> -->
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ===================== VIDEOS ===================== -->
+    <section id="videos" class="block">
+      <h2>Videos</h2>
+      <div class="videos">
+
+        <!-- TO ADD A VIDEO: copy this whole <figure> block.
+             Replace VIDEO_ID with the part after "v=" in the YouTube link.
+             Example: youtube.com/watch?v=dQw4w9WgXcQ  ->  dQw4w9WgXcQ
+             When you add your first video, delete the <p class="empty"> paragraph below.
+
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
+                  title="Video title" loading="lazy" allowfullscreen
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          <figcaption>Video title</figcaption>
+        </figure>
+        -->
+
+        <p class="empty">
+          First video is on the way.
+          <!-- TODO: owner to add YouTube channel link.
+               Replace the <span class="placeholder"> below with a link:
+               <a href="https://www.youtube.com/@YOUR_CHANNEL" target="_blank" rel="noopener">Subscribe on YouTube to see it first.</a> -->
+          <span class="placeholder">The YouTube channel opens soon.</span>
+        </p>
 
       </div>
     </section>
 
   </main>
 
-  <footer>
-    <p>© <span id="year">2026</span> K Sai Akhil</p>
+  <footer class="block">
+    <p>&copy; <span id="year">2026</span> K Sai Akhil</p>
+    <!-- TODO: owner to add an email address.
+         Replace the <span class="placeholder"> below with a link:
+         <a href="mailto:you@example.com">Email me</a> -->
+    <p><span class="placeholder">Email coming soon</span></p>
   </footer>
 
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
