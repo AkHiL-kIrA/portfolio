@@ -1,11 +1,31 @@
-/* ---------- Colors: a Nissl-stained slide (light) and the same slide
+/* ==========================================================================
+   THEMES. Specimen is the default and lives in :root. Every other theme is
+   one [data-theme="..."] block of variables further down (plus the few
+   rules that theme needs). The page's HTML is the same for all of them.
+   ========================================================================== */
+
+/* ---------- Specimen: a Nissl-stained slide (light) and the same slide
    under a fluorescence microscope (dark). Flat colors only. ---------- */
 :root {
   --slide: #EEF0F5;   /* page background */
   --ink: #221A42;     /* headings, body text */
   --faded: #5E5682;   /* secondary text */
-  --stain: #B4ABD6;   /* resting neurons */
+  --stain: #B4ABD6;   /* resting branches */
   --spike: #D6246E;   /* firing signal, links, focus ring */
+  --soma: #8A7DC2;    /* cell bodies */
+  --nucleus: #E2DFEF; /* pale nucleus inside a cell body */
+
+  --font-head: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head-weight: 800;
+  --head-settings: "CASL" 1;
+  --head-track: -0.02em;
+  --body-settings: "CASL" 0;
+  --body-lh: 1.55;
+  --measure: 62ch;
+  --h1-max: 72px;
+  --h1-vw: 9vw;
+
   --header-h: 72px;
   --pad: 24px;
 }
@@ -16,8 +36,45 @@
     --faded: #A69FC4;
     --stain: #3E3470;
     --spike: #FF6FA3;
+    --soma: #6A5CB0;
+    --nucleus: #1E1840;
   }
 }
+
+/* ---------- Plain: a carefully set technical report. Nothing moves. ---------- */
+[data-theme="plain"] {
+  --slide: #F7F8FA;   /* sheet */
+  --ink: #1C2330;
+  --faded: #5A6170;   /* muted */
+  --stain: #D5DAE2;   /* line */
+  --spike: #1849A9;   /* link and focus ring */
+  --font-head: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head-weight: 600;
+  --head-settings: "opsz" 60;
+  --head-track: 0;
+  --body-settings: normal;
+  --body-lh: 1.6;
+  --measure: 58ch;
+  --h1-max: 84px;
+  --h1-vw: 10vw;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="plain"] {
+    --slide: #1B2029;
+    --ink: #E6E9EF;
+    --faded: #9AA3B2;
+    --stain: #363D4A;
+    --spike: #8DB4FF;
+  }
+}
+[data-theme="plain"] nav a { font-weight: 400; }
+@media (min-width: 641px) { [data-theme="plain"] .logo { font-size: 24px; } }
+/* Plain: no effect, and a shorter hero that is not full-screen. */
+[data-theme="plain"] .hero-fx,
+[data-theme="plain"] .hint { display: none; }
+[data-theme="plain"] .hero { display: block; min-height: 0; }
+[data-theme="plain"] .hero-text { padding: 120px var(--pad) 80px; }
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
@@ -28,17 +85,18 @@ body {
   margin: 0;
   background: var(--slide);
   color: var(--ink);
-  font-family: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
   font-size: 18px;
-  line-height: 1.55;
+  line-height: var(--body-lh);
   font-weight: 400;
-  font-variation-settings: "CASL" 0;
+  font-variation-settings: var(--body-settings);
   -webkit-text-size-adjust: 100%;
 }
 h1, h2, h3 {
-  font-weight: 800;
-  font-variation-settings: "CASL" 1;
-  letter-spacing: -0.02em;
+  font-family: var(--font-head);
+  font-weight: var(--head-weight);
+  font-variation-settings: var(--head-settings);
+  letter-spacing: var(--head-track);
   color: var(--ink);
 }
 p { margin: 0; }
@@ -62,6 +120,25 @@ a:hover { text-decoration-thickness: 2px; }
    Swap the <span class="placeholder"> for an <a href="..."> when ready. */
 .placeholder { color: var(--faded); font-weight: 400; }
 
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Slots that theme effects draw into. */
+.page-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.hud { position: fixed; inset: 0; pointer-events: none; }
+
 /* ---------- Header ---------- */
 .top {
   max-width: 1040px;
@@ -70,19 +147,19 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 0 var(--pad);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
 }
 .logo {
   color: var(--ink);
-  font-weight: 800;
-  font-variation-settings: "CASL" 1;
-  letter-spacing: -0.02em;
+  font-family: var(--font-head);
+  font-weight: var(--head-weight);
+  font-variation-settings: var(--head-settings);
+  letter-spacing: var(--head-track);
   font-size: 21px;
   text-decoration: none;
   padding: 8px 0;
 }
-nav { display: flex; gap: 24px; }
+nav { display: flex; gap: 24px; margin-left: auto; }
 nav a {
   color: var(--ink);
   text-decoration: none;
@@ -90,7 +167,29 @@ nav a {
 }
 nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 
-/* ---------- Hero: the specimen slide ---------- */
+.theme-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  font-size: 16px;
+}
+.theme-pick label { color: var(--faded); }
+.theme-pick select {
+  font: inherit;
+  font-size: 16px;
+  font-variation-settings: inherit;
+  color: var(--ink);
+  background: var(--slide);
+  border: 1px solid var(--faded);
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+html:not(.js) .theme-pick { display: none; }
+
+/* ---------- Hero ---------- */
 .hero {
   position: relative;
   min-height: max(520px, calc(100vh - var(--header-h)));
@@ -98,7 +197,14 @@ nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   display: flex;
   align-items: flex-end;
 }
-.hero canvas {
+/* The effect draws in here. It fills the hero on a desktop. */
+.hero-fx {
+  position: absolute;
+  inset: 0;
+}
+html.fx-off .hero-fx,
+html:not(.js) .hero-fx { display: none; }
+.hero-fx canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -106,16 +212,14 @@ nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   height: 100%;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  visibility: hidden;            /* neurons.js shows it once the font is settled */
 }
-/* #neurons holds the resting network, #neurons-fx (on top) only the signals. */
 .hero-text {
-  position: relative;            /* sits above the canvas */
+  position: relative;            /* sits above the effect */
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
   padding: 0 var(--pad) clamp(48px, 12vh, 120px);
-  pointer-events: none;          /* clicks around the text reach the neurons */
+  pointer-events: none;          /* clicks around the text reach the effect */
 }
 .hero-copy {
   width: fit-content;
@@ -123,7 +227,7 @@ nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   pointer-events: auto;          /* the text itself stays selectable */
 }
 h1 {
-  font-size: clamp(48px, 9vw, 72px);
+  font-size: clamp(48px, var(--h1-vw), var(--h1-max));
   line-height: 1.0;
   margin: 0 0 24px;
 }
@@ -135,12 +239,35 @@ h1 {
 }
 .links { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .links a, .links .placeholder { display: inline-block; padding: 10px 0; }
+/* The hint always takes its space (so the text never jumps) but stays
+   invisible until the effect is on screen and calls ready(). */
 .hint {
   font-size: 16px;
   color: var(--faded);
   margin-top: 12px;
+  visibility: hidden;
 }
-.hint[hidden] { display: none; }
+.hint.on { visibility: visible; }
+html:not(.js) .hint { display: none; }
+
+/* ---------- Specimen: labelled project neurons (made by neurons.js) ---------- */
+.hub {
+  position: absolute;
+  z-index: 1;
+  padding: 6px 4px;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variation-settings: "CASL" 1;
+  letter-spacing: 0;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--slide), 0 0 6px var(--slide);
+  transform: translateY(-50%);
+}
+.hub.left { transform: translate(-100%, -50%); }
+.hub:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 
 /* ---------- Sections: rows, not cards ---------- */
 .block {
@@ -165,12 +292,13 @@ h2 {
   line-height: 1.25;
   margin: 0;
 }
-.row-body { max-width: 62ch; }
+.row-body { max-width: var(--measure); }
 .row-link a, .row-link .placeholder { display: inline-block; padding: 8px 0; }
 .soon {
   font-size: 16px;
   font-weight: 400;
-  font-variation-settings: "CASL" 0;
+  font-family: var(--font-body);
+  font-variation-settings: var(--body-settings);
   letter-spacing: 0;
   color: var(--faded);
   margin-left: 12px;
@@ -193,7 +321,7 @@ h2 {
   background: var(--stain);
 }
 .video figcaption { font-size: 16px; margin-top: 12px; }
-.empty { grid-column: 1 / -1; color: var(--faded); max-width: 62ch; }
+.empty { grid-column: 1 / -1; color: var(--faded); max-width: var(--measure); }
 
 /* ---------- Footer ---------- */
 footer.block {
@@ -206,24 +334,743 @@ footer.block {
   font-size: 16px;
 }
 
-/* ---------- Phone: neurons on top, text below ---------- */
+/* ---------- Phone: header on two rows, effect on top, text below ---------- */
 @media (max-width: 640px) {
   :root { --pad: 20px; --header-h: 60px; }
-  nav { gap: 16px; font-size: 16px; }
-  .logo { font-size: 18px; }
+  .top {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    column-gap: 12px;
+    row-gap: 0;
+  }
+  .logo { font-size: 18px; order: 1; }
+  .theme-pick { order: 2; margin-left: auto; }
+  nav { order: 3; flex-basis: 100%; margin-left: 0; gap: 16px; font-size: 16px; }
 
   .hero { display: block; min-height: 0; }
-  .hero canvas {
+  .hero-fx {
+    position: relative;
+    inset: auto;
     height: clamp(240px, 50vh, 460px);
     height: clamp(240px, 50svh, 460px);
   }
-  .hero #neurons { position: relative; inset: auto; }
-  .hero #neurons-fx { inset: 0 auto auto 0; }
   .hero-text { padding: 8px var(--pad) 32px; }
   .lead { font-size: 18px; line-height: 1.55; }
+  [data-theme="plain"] .hero-text { padding: 56px var(--pad) 40px; }
 
   .block { padding-top: 64px; }
   h2 { margin-bottom: 24px; }
   .row { grid-template-columns: minmax(0, 1fr); row-gap: 8px; margin-bottom: 40px; }
   footer.block { padding-top: 80px; }
+}
+
+/* ==========================================================================
+   DIVE (dark only). The page is a 3D brain you fly through (themes/dive.js).
+   Tokens first, then the layout rules this theme needs: flat text panels,
+   the corner labels, and tall sections so the scroll can fly the camera.
+   ========================================================================== */
+[data-theme="dive"] {
+  color-scheme: dark;
+  --slide: #0C1016;   /* near tissue: page background, panel backing */
+  --far: #1A232E;     /* far tissue: fog in the distance */
+  --ink: #E9EEF5;
+  --faded: #A3AEBD;
+  --stain: #2A3648;
+  --spike: #FF6FA3;   /* spikes, glow, links, focus ring */
+  --calcium: #FFE3C2; /* soma flashes, brightest glow */
+  --font-head: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body-settings: "CASL" 0;
+  --head-settings: "CASL" 1;
+  --panel: rgba(12, 16, 22, 0.85);
+  --panel-w: 34rem;
+}
+/* The 3D scene is the page: sections are transparent, text sits on flat panels. */
+[data-theme="dive"] .hero-fx { display: none; }
+[data-theme="dive"] .hint { margin-top: 12px; }
+[data-theme="dive"] .hero { display: flex; align-items: flex-end; min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); }
+/* The header sits on a flat backing like the panels (the raw scene gave 1.69:1). */
+[data-theme="dive"] .top {
+  max-width: none;
+  background: var(--panel);
+  padding-inline: max(var(--pad), calc((100% - 1040px) / 2 + var(--pad)));
+}
+[data-theme="dive"] .hero-text { padding: 0 var(--pad) clamp(64px, 12vh, 120px); max-width: none; margin: 0; }
+[data-theme="dive"] .hero-copy,
+[data-theme="dive"] .block > h2,
+[data-theme="dive"] .row,
+[data-theme="dive"] .videos .empty,
+[data-theme="dive"] .video,
+[data-theme="dive"] footer.block > p {
+  background: var(--panel);
+  padding: 20px 24px;
+  max-width: var(--panel-w);
+}
+[data-theme="dive"] .hero-copy { width: auto; }
+[data-theme="dive"] .block,
+[data-theme="dive"] footer.block {
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--pad);
+}
+[data-theme="dive"] .block > h2 {
+  margin: 0;
+  width: fit-content;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+/* Each project is one stop: its panel sits mid-screen when the camera is at the station. */
+[data-theme="dive"] .row {
+  display: block;
+  margin: 0;
+  min-height: 0;
+}
+[data-theme="dive"] .row .row-body { max-width: none; }
+[data-theme="dive"] .row h3 { margin-bottom: 8px; }
+[data-theme="dive"] .block > .row {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  background: none;
+  padding: 0;
+  max-width: var(--panel-w);
+}
+[data-theme="dive"] .block > .row { row-gap: 0; }
+[data-theme="dive"] .block > .row > * { background: var(--panel); }
+[data-theme="dive"] .block > .row > h3 { padding: 20px 24px 0; margin: 0; }
+[data-theme="dive"] .block > .row > .row-body { padding: 8px 24px 20px; }
+/* Dive-only vertical rhythm: a quiet stretch to fly into the cell body, then the axon. */
+[data-theme="dive"] #projects { padding-top: 60vh; }
+[data-theme="dive"] #games > h2 { margin-top: 40vh; }
+[data-theme="dive"] #videos > h2 { margin-top: 160vh; }   /* room for the axon exit camera stops */
+[data-theme="dive"] #projects > .row:first-of-type { margin-top: 25vh; }   /* more scroll between the axon and bulb-1 stops, so the turn is gentler */
+[data-theme="dive"] .block > .videos { display: block; min-height: 0; padding: 12px 0 90vh; }   /* the wide view is held here, then the network releases */
+[data-theme="dive"] .videos .empty { max-width: var(--panel-w); }
+[data-theme="dive"] footer.block { padding-top: 0; padding-bottom: 32px; display: block; }
+[data-theme="dive"] footer.block > p { width: fit-content; margin: 0 0 8px; padding: 10px 24px; }
+[data-theme="dive"] .page-fx canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+[data-theme="dive"] .page-fx canvas.on { opacity: 1; }
+/* Lenis wants native smooth scrolling off. */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+
+/* Corner labels (igloo technique, our words). Recursive's own MONO axis. */
+[data-theme="dive"] .dive-loc {
+  position: absolute;
+  right: var(--pad);
+  bottom: 18px;
+  display: flex;
+  gap: 14px;
+  padding: 4px 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 400;
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+[data-theme="dive"] .dive-count { color: var(--faded); }
+
+/* The sound button (header, only while Dive runs). aria-pressed is true when muted. */
+.dive-snd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px 0 12px;
+  margin-left: 8px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--slide);
+  border: 1px solid var(--faded);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.dive-snd:hover { border-color: var(--spike); }
+.dive-snd[aria-pressed="true"] .dive-snd-ico { color: var(--spike); }
+.dive-snd[aria-pressed="false"] { color: var(--faded); }
+.dive-snd-ico { display: inline-flex; }
+.dive-snd + .theme-pick { margin-left: 4px; }
+
+/* Desktop type: small and unboxed. A soft local scrim (a blurred shadow, no edge) keeps it readable (contrast measured, 4.5:1 or more). Phones keep the flat panels above. */
+@media (min-width: 641px) {
+  [data-theme="dive"] .hero-copy,
+  [data-theme="dive"] .block > h2,
+  [data-theme="dive"] .videos .empty,
+  [data-theme="dive"] .video,
+  [data-theme="dive"] footer.block > p,
+  [data-theme="dive"] .block > .row > * {
+    background: rgba(12, 16, 22, 0.8);   /* same alpha as the shadow at its edge, so the scrim has no visible box */
+    padding: 0;
+    box-shadow: 0 0 44px 34px rgba(12, 16, 22, 0.8);
+  }
+  [data-theme="dive"] .block > .row > h3,
+  [data-theme="dive"] .block > h2 { position: relative; z-index: 1; background: none; box-shadow: none; }   /* headings sit above the scrim of the text under them */
+  [data-theme="dive"] .block > h2 { padding: 0; margin-bottom: 14px; }
+  [data-theme="dive"] .block > .row > h3 { padding: 0; margin-bottom: 8px; }
+  [data-theme="dive"] .block > .row > .row-body { padding: 0; }
+  [data-theme="dive"] .block > .row { max-width: 30rem; }
+  [data-theme="dive"] .top { background: linear-gradient(to bottom, rgba(12, 16, 22, 0.92), rgba(12, 16, 22, 0)); }
+}
+@media (max-width: 640px) {
+  [data-theme="dive"] .hero { display: flex; min-height: calc(100svh - 100px); }
+  [data-theme="dive"] .hero-text { padding: 0 var(--pad) 64px; }
+  [data-theme="dive"] .hero-copy,
+  [data-theme="dive"] .block > h2,
+  [data-theme="dive"] .videos .empty,
+  [data-theme="dive"] .video,
+  [data-theme="dive"] footer.block > p { max-width: none; padding: 16px 18px; }
+  [data-theme="dive"] .hero-copy { width: 100%; }
+  [data-theme="dive"] .block > .row { justify-content: flex-end; padding-bottom: 56px; max-width: none; }
+  [data-theme="dive"] .block > .row > h3 { padding: 16px 18px 0; }
+  [data-theme="dive"] .block > .row > .row-body { padding: 6px 18px 16px; }
+  [data-theme="dive"] .lead { font-size: 17px; }
+  [data-theme="dive"] .dive-loc { bottom: 12px; right: auto; left: var(--pad); margin-left: -8px; transition: opacity 0.2s; }
+  [data-theme="dive"] .dive-loc.moving { opacity: 0; }
+  .dive-snd { order: 2; margin-left: auto; padding: 0 12px; }
+  .dive-snd + .theme-pick { margin-left: 0; }
+  .dive-snd-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="dive"] .page-fx canvas { transition: none; }
+}
+
+/* ==========================================================================
+   PARTY (light only). A dubbing "rythmo band" hero (themes/party.js), then
+   full-bleed player-colour blocks for Projects, Games and Videos.
+   Colour lives in the bands and blocks, never inside a headline.
+   ========================================================================== */
+[data-theme="party"] {
+  color-scheme: light;
+  --slide: #22184A;   /* Booth: header, hero, footer */
+  --ink: #FBF7FF;     /* Paper: text on Booth */
+  --faded: #B8AEE0;   /* Lilac */
+  --stain: #4A3D86;
+  --spike: #FFD84D;   /* Lemon: links and focus on Booth */
+  --font-head: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head-weight: 800;
+  --head-settings: "wdth" 75;
+  --head-track: -0.01em;
+  --body-settings: "wdth" 100;
+  --body-lh: 1.55;
+  --measure: 58ch;
+  --party-ink: #1B1340;
+}
+[data-theme="party"] .logo { font-size: 24px; }
+[data-theme="party"] nav a { font-weight: 600; }
+[data-theme="party"] h1 {
+  font-size: clamp(56px, 11vw, 152px);
+  line-height: 0.95;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+}
+/* Booth halo: the sync rule passes behind the letters with a clean gap. */
+[data-theme="party"] .hero h1 {
+  text-shadow: 4px 0 #22184A, -4px 0 #22184A, 0 4px #22184A, 0 -4px #22184A, 3px 3px #22184A, -3px 3px #22184A, 3px -3px #22184A, -3px -3px #22184A;
+}
+[data-theme="party"] h2 { font-size: 48px; line-height: 1.05; }
+[data-theme="party"] .row h3 { font-weight: 700; font-variation-settings: "wdth" 85; }
+
+/* Hero: the band strip on top (flat colour here, so it also shows with no JS or no canvas),
+   then the text. */
+[data-theme="party"] .hero { display: block; min-height: 0; }
+[data-theme="party"] .hero-fx,
+html[data-theme="party"].fx-off .hero-fx,
+html[data-theme="party"]:not(.js) .hero-fx {
+  display: block;
+  position: relative;
+  inset: auto;
+  height: 384px;
+  background:
+    linear-gradient(to bottom,
+      transparent 0 24px, #FF7A66 24px 88px,
+      transparent 88px 98px, #3FD9B0 98px 162px,
+      transparent 162px 172px, #72B7FF 172px 236px,
+      transparent 236px 246px, #FF8CC6 246px 310px,
+      transparent 310px 320px, #FFD84D 320px 384px) no-repeat;
+}
+[data-theme="party"] .hero-fx canvas { touch-action: pan-y; }
+[data-theme="party"] .hero { position: relative; }
+[data-theme="party"] .hero-text { padding: 36px var(--pad) 64px; }
+/* The sync bar carries on down through the name, so the bands and the h1 read as one piece. */
+[data-theme="party"] .hero::before {
+  content: "";
+  position: absolute;
+  left: 28%;
+  top: 384px;
+  width: 2px;
+  height: 140px;
+  margin-left: -1px;
+  background: #FBF7FF;
+  pointer-events: none;
+}
+[data-theme="party"] .hero-copy { position: relative; z-index: 1; }
+.party-take {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  margin: 4px 14px 4px 0;
+  font: inherit;
+  font-weight: 700;
+  color: #1B1340;
+  background: #FFD84D;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.party-take:hover { background: #FBF7FF; }
+.party-take:active { transform: translateY(1px); }
+[data-theme="party"] .hero-copy .hint { display: inline; }
+[data-theme="party"] .lead { max-width: 36ch; }
+
+/* The three colour blocks. Inside a block the text, links and focus ring are Ink. */
+[data-theme="party"] #projects,
+[data-theme="party"] #games,
+[data-theme="party"] #videos {
+  --ink: var(--party-ink);
+  --faded: var(--party-ink);
+  --spike: var(--party-ink);
+  --stain: rgba(251, 247, 255, 0.55);
+  padding-top: 96px;
+  padding-bottom: 96px;
+  background: var(--blk);
+  color: var(--ink);
+  box-shadow: 0 0 0 100vmax var(--blk);
+  clip-path: inset(0 -100vmax);
+}
+[data-theme="party"] #projects { --blk: #FFD84D; }
+[data-theme="party"] #games { --blk: #FF7A66; }
+[data-theme="party"] #videos { --blk: #72B7FF; }
+/* Each h2 is a strip lifted from the hero: Ink band, lettering in the block's colour, ruled baseline. */
+[data-theme="party"] #projects h2,
+[data-theme="party"] #games h2,
+[data-theme="party"] #videos h2 {
+  display: inline-block;
+  min-width: 50%;
+  height: 64px;
+  padding: 0 24px;
+  margin-bottom: 36px;
+  font-family: "Shantell Sans", "Segoe Print", "Comic Sans MS", cursive;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 60px;
+  font-variation-settings: normal;
+  letter-spacing: 0;
+  color: var(--blk);
+  background: linear-gradient(to bottom, transparent 50px, rgba(251, 247, 255, 0.22) 50px 51px, transparent 51px) var(--party-ink);
+}
+[data-theme="party"] .row h3::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-right: 10px;
+  vertical-align: -0.08em;
+  background: var(--party-ink);
+}
+[data-theme="party"] .row { margin-bottom: 56px; }
+[data-theme="party"] .row:last-child { margin-bottom: 0; }
+[data-theme="party"] footer.block { padding-top: 72px; padding-bottom: 56px; }
+
+/* The sound button (header, only while Party runs). aria-pressed is true when muted. */
+.party-snd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px 0 12px;
+  margin-left: 8px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--slide);
+  border: 1px solid var(--faded);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.party-snd:hover { border-color: var(--spike); }
+.party-snd[aria-pressed="false"] .party-snd-ico { color: var(--spike); }
+.party-snd[aria-pressed="true"] { color: var(--faded); }
+.party-snd-ico { display: inline-flex; }
+.party-snd + .theme-pick { margin-left: 4px; }
+
+@media (max-width: 640px) {
+  [data-theme="party"] .logo { font-size: 20px; }
+  [data-theme="party"] .hero-fx,
+  html[data-theme="party"].fx-off .hero-fx,
+  html[data-theme="party"]:not(.js) .hero-fx {
+    height: 174px;
+    background:
+      linear-gradient(to bottom,
+        transparent 0 14px, #FF7A66 14px 62px,
+        transparent 62px 70px, #3FD9B0 70px 118px,
+        transparent 118px 126px, #72B7FF 126px 174px) no-repeat;
+  }
+  [data-theme="party"] .hero-text { padding: 24px var(--pad) 64px; }
+  [data-theme="party"] .hero::before { left: 22%; top: 174px; height: 96px; }
+  [data-theme="party"] h2 { font-size: 40px; }
+  [data-theme="party"] #projects h2,
+  [data-theme="party"] #games h2,
+  [data-theme="party"] #videos h2 { font-size: 30px; line-height: 46px; height: 48px; padding: 0 14px; min-width: 0; background: linear-gradient(to bottom, transparent 38px, rgba(251, 247, 255, 0.22) 38px 39px, transparent 39px) var(--party-ink); }
+  [data-theme="party"] #projects,
+  [data-theme="party"] #games,
+  [data-theme="party"] #videos { padding-top: 64px; padding-bottom: 64px; }
+  [data-theme="party"] .row { margin-bottom: 40px; }
+  [data-theme="party"] footer.block { padding-top: 56px; }
+  .party-snd { order: 2; margin-left: auto; padding: 0 12px; }
+  .party-snd + .theme-pick { margin-left: 0; }
+  .party-snd-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Each block tucks 1px under the one above, so a fractional layout position never shows a seam. */
+[data-theme="party"] #games,
+[data-theme="party"] #videos { margin-top: -1px; padding-top: 97px; }
+@media (max-width: 640px) {
+  [data-theme="party"] #games,
+  [data-theme="party"] #videos { padding-top: 65px; }
+}
+
+/* ==========================================================================
+   SWARM (light and dark). Fruit flies on the screen glass (themes/swarm.js),
+   set in Alegreya. The canvas sits above the page (pointer-events none); the
+   lit-glass vignette is on body::before, under the page.
+   ========================================================================== */
+[data-theme="swarm"] {
+  color-scheme: light dark;
+  --slide: #F0F3EC;   /* Plate */
+  --edge: #E3E9E1;    /* Plate edge */
+  --ink: #1F2A23;
+  --faded: #55625A;
+  --stain: #D3DCD2;
+  --spike: #A3271E;   /* Red eye: links, focus ring */
+  --font-head: "Alegreya", Georgia, "Times New Roman", serif;
+  --font-body: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head-weight: 700;
+  --head-settings: normal;
+  --head-track: 0;
+  --body-settings: normal;
+  --body-lh: 1.6;
+  --measure: 60ch;
+  --h1-max: 80px;
+  --h1-vw: 9vw;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="swarm"] {
+    --slide: #15211B;
+    --edge: #101913;
+    --ink: #E4ECE6;
+    --faded: #9DB0A3;
+    --stain: #2A3A31;
+    --spike: #FF8475;
+  }
+}
+[data-theme="swarm"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--slide);   /* flat: a 13-level vignette showed visible rings */
+}
+[data-theme="swarm"] .page-fx { z-index: 40; }
+[data-theme="swarm"] .page-fx canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.7s ease;
+}
+[data-theme="swarm"] .hero-fx { display: none; }
+[data-theme="swarm"] a { font-weight: 700; }
+[data-theme="swarm"] .logo { font-size: 26px; font-weight: 800; }
+[data-theme="swarm"] nav a { font-weight: 700; }
+[data-theme="swarm"] h1 { font-weight: 800; letter-spacing: -0.01em; }
+[data-theme="swarm"] .lead { font-size: 22px; }
+[data-theme="swarm"] .theme-pick select { background: transparent; }
+/* The page under the glass is a labelled specimen sheet: ruled headings, italic subject lines. */
+[data-theme="swarm"] h2 {
+  font-weight: 800;
+  font-size: 48px;
+  line-height: 1.05;
+  margin-bottom: 36px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ink);
+}
+[data-theme="swarm"] .row h3 { font-size: 26px; font-weight: 700; }
+[data-theme="swarm"] .row { grid-template-rows: auto 1fr; }
+[data-theme="swarm"] .row h3 { grid-column: 1; grid-row: 1; }
+[data-theme="swarm"] .row .row-body { grid-column: 2; grid-row: 1 / span 2; }
+.swarm-sub {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 4px 0 0;
+  font-family: "Alegreya Sans", system-ui, sans-serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--faded);
+}
+@media (max-width: 640px) {
+  [data-theme="swarm"] .logo { font-size: 22px; }
+  [data-theme="swarm"] .hero-text { padding-top: 32px; }
+  [data-theme="swarm"] h2 { font-size: 40px; }
+  [data-theme="swarm"] .row .row-body { grid-column: 1; grid-row: auto; }
+  [data-theme="swarm"] .row h3, .swarm-sub { grid-column: 1; grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="swarm"] .page-fx canvas { transition: none; }
+}
+
+/* ==========================================================================
+   GENERATIONS (light and dark). Self-driving cars learn while you scroll
+   (themes/generations.js). The track is drawn on a fixed canvas behind the
+   page; the page column is the infield. On a phone a small oval docks at the
+   bottom. Trails ramp from Car blue to Leader gold.
+   ========================================================================== */
+[data-theme="generations"] {
+  color-scheme: light dark;
+  --slide: #DADDD8;   /* Concrete */
+  --road: #EEF0EC;
+  --ink: #1C2124;
+  --faded: #4E575E;
+  --stain: #C4C9C2;
+  --spike: #1D4DB0;   /* Car: links, focus ring */
+  --leader: #D98E00;
+  --kerb: #C8372D;
+  --font-head: "Overpass", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Overpass", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head-weight: 800;
+  --head-settings: normal;
+  --head-track: -0.015em;
+  --body-settings: normal;
+  --body-lh: 1.55;
+  --measure: 60ch;
+  --h1-max: 72px;
+  --h1-vw: 9vw;
+  scroll-padding-top: 80px;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="generations"] {
+    --slide: #1B2128;
+    --road: #262E36;
+    --ink: #ECEFF2;
+    --faded: #A3ACB5;
+    --stain: #2E3841;
+    --spike: #8DB3FF;
+    --leader: #FFC23D;
+    --kerb: #E0574B;
+  }
+}
+[data-theme="generations"] .page-fx { z-index: 30; }   /* the track runs over the page; text slides under it */
+[data-theme="generations"], [data-theme="generations"] body { overflow-x: clip; }
+[data-theme="generations"] .page-fx canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[data-theme="generations"] .hero-fx { display: none; }
+[data-theme="generations"] .hero { min-height: max(520px, calc(100svh - var(--header-h))); }
+[data-theme="generations"] .hero-text { padding-bottom: 190px; }
+[data-theme="generations"] .row h3 { font-weight: 700; }
+[data-theme="generations"] .theme-pick select { background: transparent; }
+[data-theme="generations"] .hud { z-index: 45; }
+[data-theme="generations"] .hero-text h1 { text-wrap: balance; }
+/* The header is the bridge: cars on the top straight pass under it. */
+[data-theme="generations"] .top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--slide);
+  box-shadow: 0 0 0 100vmax var(--slide), 0 1px 0 100vmax var(--stain);   /* full-bleed deck with an edge */
+  clip-path: inset(0 -100vmax -8px);
+}
+[data-theme="generations"] .top::after {            /* the deck's shadow on the road below */
+  content: "";
+  position: absolute;
+  left: -100vmax; right: -100vmax; bottom: -8px; height: 8px;
+  background: linear-gradient(rgba(0, 0, 0, .12), transparent);
+  pointer-events: none;
+}
+/* The label is a highway gantry sign on the bridge, between logo and nav. */
+[data-theme="generations"] .gen-label {
+  margin-left: 20px;
+  padding: 3px 0 3px 12px;
+  border-left: 3px solid var(--leader);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  min-width: 0;
+  color: var(--ink);
+}
+[data-theme="generations"] .gen-label b { display: block; font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: .01em; }
+[data-theme="generations"] .gen-label span { display: block; font-size: 13px; font-weight: 600; color: var(--faded); }
+@media (min-width: 641px) and (max-width: 1240px) {
+  [data-theme="generations"] { --pad: 104px; --header-h: 112px; scroll-padding-top: 120px; }
+  [data-theme="generations"] .top { height: auto; min-height: var(--header-h); flex-wrap: wrap; align-content: center; row-gap: 2px; padding-top: 10px; padding-bottom: 6px; }
+  [data-theme="generations"] .gen-label { order: 9; flex: 0 0 100%; margin: 0; padding: 4px 0 4px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-theme="generations"] .gen-label b,
+  [data-theme="generations"] .gen-label span { display: inline; }
+  [data-theme="generations"] .gen-label b::after { content: ". "; font-weight: 700; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  [data-theme="generations"] .row { grid-template-columns: 1fr; row-gap: 8px; }
+}
+@media (max-width: 640px) {
+  [data-theme="generations"] .top { position: static; box-shadow: none; clip-path: none; }
+  [data-theme="generations"] .top::after { display: none; }
+  [data-theme="generations"] body { padding-bottom: 100px; }
+  [data-theme="generations"] .hero { min-height: 0; }
+  [data-theme="generations"] .hero-text { padding-top: 40px; padding-bottom: 32px; }
+  [data-theme="generations"] .page-fx { z-index: 40; inset: auto 0 0 0; height: 100px; }
+  [data-theme="generations"] .gen-label {
+    position: absolute; left: 0; right: 0; bottom: 40px; margin: 0;
+    padding: 0 40px; border: 0; text-align: center; white-space: nowrap;
+  }
+  [data-theme="generations"] .gen-label b,
+  [data-theme="generations"] .gen-label span { display: inline; font-size: 14px; font-weight: 400; }
+  [data-theme="generations"] .gen-label b { font-weight: 700; }
+  [data-theme="generations"] .gen-label b::after { content: "."; }
+}
+/* Lenis (smooth scroll) needs the native smooth scroll off */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+[data-theme="generations"] footer.block { padding-bottom: 160px; }
+@media (max-width: 640px) { [data-theme="generations"] footer.block { padding-bottom: 48px; } }
+
+/* ==========================================================================
+   LENS (dark only). A dark room and a microscope lamp over a fruit-fly brain
+   stained Brainbow style (themes/lens.js). The pointer is the lamp; a mask on
+   one canvas does the reveal. A veil keeps the text column readable.
+   ========================================================================== */
+[data-theme="lens"] {
+  color-scheme: dark;
+  --slide: #0F1A30;   /* Dark room */
+  --ink: #E8ECF5;
+  --faded: #9BA7C0;
+  --stain: #2B3C60;
+  --spike: #6FDCFF;   /* Cyan: links, focus ring */
+  --font-head: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --head-weight: 800;
+  --head-settings: normal;
+  --head-track: -0.01em;
+  --body-settings: normal;
+  --body-lh: 1.6;
+  --measure: 60ch;
+  --h1-max: 72px;
+  --h1-vw: 9vw;
+}
+[data-theme="lens"] .hero-fx { display: none; }
+[data-theme="lens"] .hero-copy,
+[data-theme="lens"] h2,
+[data-theme="lens"] .row,
+[data-theme="lens"] .empty,
+[data-theme="lens"] footer p { text-shadow: 0 0 12px #0F1A30, 0 0 4px #0F1A30, 0 0 2px #0F1A30; }
+[data-theme="lens"] .lens-wrap { position: absolute; inset: 0; overflow: hidden; }
+[data-theme="lens"] .lens-canvas {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  /* The lamp disc, faded out toward the canvas edges so no rectangle shows. */
+  -webkit-mask-image: radial-gradient(circle var(--r, 0px) at calc(var(--lx, 0px) - var(--ox, 0px)) calc(var(--ly, 0px) - var(--oy, 0px)),
+    #000 0, #000 55%, rgba(0, 0, 0, 0.45) 80%, rgba(0, 0, 0, 0.07) 100%), linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle var(--r, 0px) at calc(var(--lx, 0px) - var(--ox, 0px)) calc(var(--ly, 0px) - var(--oy, 0px)),
+    #000 0, #000 55%, rgba(0, 0, 0, 0.45) 80%, rgba(0, 0, 0, 0.07) 100%), linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
+}
+[data-theme="lens"] .lens-canvas.on { opacity: 1; }
+/* A faint cool tint inside the lamp, so it reads as light and not just a cut-out. */
+[data-theme="lens"] .lens-glow {
+  position: absolute;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
+  background: radial-gradient(circle calc(min(var(--r, 0px), 420px) * 1.1) at calc(var(--lx, 0px) - var(--ox, 0px)) calc(var(--ly, 0px) - var(--oy, 0px)),
+    rgba(140, 205, 255, 0.07) 0, rgba(140, 205, 255, 0.025) 65%, rgba(140, 205, 255, 0) 100%);
+}
+[data-theme="lens"] .lens-veil {
+  --vx: calc(max(0px, (100vw - 1040px) / 2) + var(--pad) + 34rem);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(15, 26, 48, 0.82) 0, rgba(15, 26, 48, 0.82) var(--vx), rgba(15, 26, 48, 0) calc(var(--vx) + 360px));
+  /* Nothing is darkened above the hero text; --tt is the top of .hero-copy (0 once scrolled past). */
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--tt, 0px) - 90px), #000 calc(var(--tt, 0px) - 20px));
+  mask-image: linear-gradient(180deg, transparent calc(var(--tt, 0px) - 90px), #000 calc(var(--tt, 0px) - 20px));
+}
+/* Second veil over the full row width once past the hero, so row text keeps 4.5:1 over the brightest strokes. */
+[data-theme="lens"] .lens-veil2 {
+  --vx2: calc(max(0px, (100vw - 1040px) / 2) + var(--pad) + 61rem);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: linear-gradient(90deg, rgba(15, 26, 48, 0.64) 0, rgba(15, 26, 48, 0.64) var(--vx2), rgba(15, 26, 48, 0) calc(var(--vx2) + 160px));
+}
+[data-theme="lens"] .past-hero .lens-veil2 { opacity: 1; }
+@media (max-width: 1000px) { [data-theme="lens"] .lens-veil2 { display: none; } }
+@media (max-width: 1000px) { [data-theme="lens"] .lens-veil { background: rgba(15, 26, 48, 0.84); } }
+[data-theme="lens"] .lens-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 10px 4px 8px;
+  background: rgba(15, 26, 48, 0.85);
+  color: var(--faded);
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+[data-theme="lens"] .lens-label.on { opacity: 1; }
+[data-theme="lens"] .lens-label b { font-weight: 700; color: var(--ink); }
+/* Hairline from the lamp edge to the label, like a specimen pointer (placed by lens.js). */
+[data-theme="lens"] .lens-pt { position: absolute; height: 1px; background: var(--faded); transform-origin: 0 50%; pointer-events: none; }
+[data-theme="lens"] .lens-credit {
+  position: absolute;
+  right: var(--pad);
+  bottom: 12px;
+  margin: 0;
+  padding: 2px 8px;
+  background: rgba(15, 26, 48, 0.85);
+  color: var(--faded);
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (min-width: 641px) { [data-theme="lens"] .hero { min-height: max(520px, calc(100svh - var(--header-h))); } }
+@media (max-width: 640px) {
+  [data-theme="lens"] .hero-fx { display: block; height: 230px; touch-action: pan-y; }
+  [data-theme="lens"] .lens-veil { display: none; }
+  [data-theme="lens"] .lens-glow { display: none; }
+  [data-theme="lens"] .lens-credit { right: 8px; bottom: 4px; background: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="lens"] .lens-canvas, [data-theme="lens"] .lens-label { transition: none; }
 }
