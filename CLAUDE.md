@@ -20,6 +20,9 @@ Never commit or push without the owner's OK.
 ## Screenshots
 `bash .design/shoot.sh [page] [name]` → `.design/shots/<name>-desktop.png`
 and `<name>-phone.png` (headless Edge; phone view uses `.design/phone.html`).
+shoot.sh uses virtual time (animations barely run) and lays the page out
+smaller than it captures, so canvas-placed labels look misplaced. Check
+animation and hub labels with real-time DevTools runs, not shoot.sh shots.
 
 ## Skills
 `.claude/skills/` holds frontend-design, gsap-*, threejs-* (sources in

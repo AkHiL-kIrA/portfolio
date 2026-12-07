@@ -9,13 +9,50 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL@400..800,0..1&display=swap">
+  <!-- Used only by the Dive theme: tells import() where Three.js lives. It is just
+       JSON; nothing downloads until Dive asks for it. To update Three.js, change
+       the version number in both lines. -->
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+  } }
+  </script>
+  <!-- Picks the theme before the first paint, so there is no flash.
+       Order: ?theme=name in the address (for sharing, not saved), then the
+       saved choice, then Specimen. To add a theme later, add its fonts here. -->
+  <script>
+    (function () {
+      var FONTS = {
+        specimen: "https://fonts.googleapis.com/css2?family=Recursive:wght,CASL@400..800,0..1&display=swap",
+        plain: "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap",
+        party: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Shantell+Sans:wght,INFM@600,100&display=swap",
+        swarm: "https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;700&display=swap",
+        generations: "https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap",
+        lens: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap",
+        dive: "https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@400..800,0..1,0..1&display=swap"
+      };
+      window.THEME_FONTS = FONTS;
+      var t = "", m = /[?&]theme=([a-z]+)/.exec(location.search);
+      if (m) t = m[1];
+      else { try { t = localStorage.getItem("theme") || ""; } catch (e) {} }
+      if (!Object.prototype.hasOwnProperty.call(FONTS, t)) t = "specimen";
+      var d = document.documentElement;
+      d.setAttribute("data-theme", t);
+      d.className += " js";
+      var l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = FONTS[t]; l.setAttribute("data-font", t);
+      document.head.appendChild(l);
+    })();
+  </script>
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL@400..800,0..1&display=swap"></noscript>
   <link rel="stylesheet" href="style.css">
-  <!-- The neuron effect on the home screen. Delete this line to turn it off. -->
-  <script src="neurons.js" defer></script>
-  <noscript><style>#neurons, #neurons-fx { display: none; }</style></noscript>
+  <!-- Picks, loads and stops the effect of the chosen theme. Needed for the theme picker. -->
+  <script src="theme.js" defer></script>
 </head>
 <body>
+  <!-- Full-page effects of other themes go here (empty for now). -->
+  <div id="page-fx" class="page-fx" aria-hidden="true"></div>
 
   <header class="top">
     <a class="logo" href="#home">ksaiakhil</a>
@@ -24,16 +61,30 @@
       <a href="#games">Games</a>
       <a href="#videos">Videos</a>
     </nav>
+    <!-- The theme picker. theme.js makes it work. To add a theme, add an <option>
+         here, a block in style.css, and a line in theme.js and the head script. -->
+    <div class="theme-pick">
+      <label for="theme">Theme</label>
+      <select id="theme" name="theme">
+        <option value="specimen">Specimen</option>
+        <option value="plain">Plain</option>
+        <option value="party">Party</option>
+        <option value="swarm">Swarm</option>
+        <option value="generations">Generations</option>
+        <option value="lens">Lens</option>
+        <option value="dive">Dive</option>
+      </select>
+    </div>
+    <script>document.getElementById("theme").value = document.documentElement.getAttribute("data-theme");</script>
+    <p class="sr-only" id="theme-live" aria-live="polite"></p>
   </header>
 
   <main>
 
     <!-- ===================== HOME ===================== -->
     <section id="home" class="hero">
-      <!-- The neurons are drawn by neurons.js: the resting network on the
-           first canvas, the moving signals on the second. -->
-      <canvas id="neurons" aria-hidden="true"></canvas>
-      <canvas id="neurons-fx" aria-hidden="true"></canvas>
+      <!-- The theme's effect is drawn in here (Specimen: neurons.js). -->
+      <div id="hero-fx" class="hero-fx" aria-hidden="true"></div>
       <div class="hero-text">
         <div class="hero-copy">
           <h1>Hi, I'm Sai&nbsp;Akhil.</h1>
@@ -45,8 +96,8 @@
                  <a href="https://www.youtube.com/@YOUR_CHANNEL" target="_blank" rel="noopener">YouTube</a> -->
             <span class="placeholder">YouTube coming soon</span>
           </p>
-          <!-- Shown by neurons.js only when the effect is running. -->
-          <p class="hint" id="neuron-hint" aria-hidden="true" hidden>Click a neuron to make it fire.</p>
+          <!-- Takes its space always, but only shows once an effect is running. -->
+          <p class="hint" id="fx-hint" aria-hidden="true">Click a neuron to make it fire.</p>
         </div>
       </div>
     </section>
@@ -143,6 +194,9 @@
          <a href="mailto:you@example.com">Email me</a> -->
     <p><span class="placeholder">Email coming soon</span></p>
   </footer>
+
+  <!-- Extra on-screen text for some themes. Empty for now. -->
+  <div class="hud" aria-hidden="true"></div>
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
