@@ -22,12 +22,13 @@
   <span class="stat num optional"><b id="t-spk">–</b> spiking</span>
 </header>
 
-<!-- left: what the fly is scrolling -->
+<!-- left: what the fly is seeing on the phone -->
 <section class="reel" id="reel" aria-label="The fly's phone">
   <div class="handset">
     <div class="screen" id="screen">
       <video class="clip" id="vid-a" muted playsinline preload="auto" aria-hidden="true"></video>
       <video class="clip" id="vid-b" muted playsinline preload="auto" aria-hidden="true"></video>
+      <video class="clip snap" id="vid-live" muted playsinline autoplay hidden aria-hidden="true"></video>
       <div class="dark" id="dark" hidden>Screen off</div>
       <div class="chip" id="r-cat">–</div>
       <div class="verdict" id="verdict" aria-live="polite"></div>
@@ -39,54 +40,88 @@
     </div>
   </div>
   <div class="reel-meta">
+    <div class="source-row">
+      <select id="src-pick" aria-label="Choose what the fly watches">
+        <option value="all">All clips (shuffled)</option>
+      </select>
+      <button id="b-next" type="button" title="Skip to next clip">Next</button>
+      <button id="b-share" type="button" title="Share your screen for the fly to watch">Share screen</button>
+      <button id="b-file" type="button" title="Play a video file from your device">Your video</button>
+      <input type="file" id="f-vid" accept="video/*" hidden>
+    </div>
     <div class="clock num"><b id="r-t">0.0</b> / <span id="r-dur">0.0</span> s <span class="dim" id="r-pace"></span></div>
     <ol class="history" id="history" aria-label="Last clips"></ol>
   </div>
 </section>
 
-<!-- right: the brain -->
+<!-- right: compact brain readouts -->
 <aside class="rail right feed-rail" id="right" aria-label="Brain readouts">
   <section class="panel" style="--ch: var(--spike)" aria-labelledby="h-swipe">
-    <h2 id="h-swipe">Swipe readout</h2>
-    <div class="bignum num"><b id="x-now">–</b><small>Hz above baseline</small><span class="spacer"></span><span class="thr num">swipe at <b id="x-thr">–</b></span></div>
-    <canvas class="plot" id="x-plot" aria-label="Right foreleg motor neurons over the last 12 seconds"></canvas>
+    <div class="phead">
+      <h2 id="h-swipe">Swipe urge</h2>
+      <span class="badge" id="x-state">Calm</span>
+    </div>
+    <div class="bignum num">
+      <b id="x-now">–</b><small>Hz</small>
+      <span class="spacer"></span>
+      <span class="thr num">swipes at <b id="x-thr">+1.6 Hz</b></span>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="x-meter"></i></div>
+    <canvas class="plot" id="x-plot" aria-label="Right front leg motor activity over the last 12 seconds"></canvas>
     <details class="note">
-      <summary>Body controller: hand-made</summary>
-      The brain is the real wiring; the step from spikes to a swipe is one rule we wrote. Signal: the firing rate of the
-      67 motor neurons of the right front leg, minus its own slow average (20 s). When it stays <b id="x-rule">–</b> above that average
-      for <b id="x-hold">–</b> ms, the leg swipes. The rule never looks at the video. We set the threshold once, from a 4-minute run
-      before any comparison, so that a fly swipes every 6 s or so. If no swipe comes before the clip ends, the clip counts as watched fully.
-      The chair holds the body still, so walking commands move nothing. The pose, the lean and the idle motion of the 3D fly are
-      animation; only the swipe and the lifted front leg come from the brain. Fast mode is on: the brain runs one 10 ms tick ahead
-      of the body, which makes no difference to a fly in a chair.
+      <summary>How swipes work</summary>
+      Right front leg motor neurons (67 cells) minus their 20 s average. Staying <b id="x-rule">–</b> above average for <b id="x-hold">–</b> ms triggers a swipe.
     </details>
   </section>
 
-  <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-att">
-    <h2 id="h-att">What held its attention</h2>
-    <div class="legend2"><span class="k-on">video</span><span class="k-off">screen off twin</span><span class="spacer"></span><span class="dim">share of clip watched</span></div>
-    <div id="cats" class="cats"></div>
-    <dl class="facts2 num" id="facts"></dl>
-    <p class="note" id="verdict-note">Needs about 20 clips before the comparison means much.</p>
-    <p class="note">Our reference run (15 min of brain time, 112 clips with video, 108 with the screen off): the fly watched 68% of each
-      clip with the video and 71% with the screen off (permutation p = 0.52). Correlation with brightness r = +0.12, with motion r = +0.06
-      (screen off: −0.15 and +0.13). So far, no sign that the content holds its attention. Test: <code>tests/feed_headless.html</code>.</p>
-  </section>
-
-  <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-path">
-    <h2 id="h-path">Where the picture goes</h2>
-    <div class="colhead path"><span></span><span>video</span><span>off</span></div>
-    <div id="path"></div>
-    <p class="note limit">Known limit: in this model, vision stops at the medulla. The lamina answers the screen (compare the two
-      columns), but the medulla does not change with the picture: its Tm and T4/T5 cells stay silent and the few that fire (Mi) fire
-      the same with the screen off. So nothing about the content reaches the rest of the brain. Expect the swipes to follow noise, and at most brightness
-      and flicker, not what a clip shows.</p>
+  <section class="panel" style="--ch: var(--taste)" aria-labelledby="h-mood">
+    <div class="phead">
+      <h2 id="h-mood">Brain mood &amp; activity</h2>
+      <span class="badge" id="m-state">Resting</span>
+    </div>
+    <div class="mood-grid">
+      <div class="mrow">
+        <span class="label">Reward (PAM)</span>
+        <div class="bar"><i id="m-pam"></i></div>
+        <span class="v num" id="v-pam">–</span>
+      </div>
+      <div class="mrow">
+        <span class="label">Alert (PPL1)</span>
+        <div class="bar warn"><i id="m-ppl1"></i></div>
+        <span class="v num" id="v-ppl1">–</span>
+      </div>
+      <div class="mrow">
+        <span class="label">Optic lobes</span>
+        <div class="bar vis"><i id="m-optic"></i></div>
+        <span class="v num" id="v-optic">–</span>
+      </div>
+      <div class="mrow">
+        <span class="label">Central brain</span>
+        <div class="bar cen"><i id="m-central"></i></div>
+        <span class="v num" id="v-central">–</span>
+      </div>
+    </div>
   </section>
 
   <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-eye">
-    <h2 id="h-eye">What its eyes get</h2>
+    <h2 id="h-eye">What the fly sees</h2>
     <div id="eye"></div>
     <p class="note" id="eye-cover"></p>
+  </section>
+
+  <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-att">
+    <h2 id="h-att">Attention (video vs off)</h2>
+    <div class="legend2"><span class="k-on">video</span><span class="k-off">screen off twin</span><span class="spacer"></span><span class="dim">% watched</span></div>
+    <div id="cats" class="cats"></div>
+    <dl class="facts2 num" id="facts"></dl>
+    <p class="note" id="verdict-note"></p>
+  </section>
+
+  <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-path">
+    <h2 id="h-path">Signal path (Hz)</h2>
+    <div class="colhead path"><span></span><span>video</span><span>off</span></div>
+    <div id="path"></div>
+    <p class="note limit">Vision stops at the medulla in this model, so swipes reflect flicker/noise rather than clip meaning.</p>
   </section>
 </aside>
 
