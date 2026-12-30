@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* theme: follow the portfolio's choice, see js/view/theme.js */try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=/^(specimen|plain|party|swarm|generations|lens|dive)$/.test(t)?t:'dive'</script>
+<title>Chess · FlyBrain Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%225%22 fill=%22%23ff6fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/lab.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/", "chess.js": "./vendor/chess.js" } }</script>
+<style>
+  /* page-only additions to lab.css */
+  .turn { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .turn .state { white-space: nowrap; }
+  .turn .who { font-size: 12px; color: var(--faded); text-align: right; }
+  .sidecard { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; align-items: center; margin-top: 10px;
+    padding: 8px 10px; border: 1px solid var(--stain); border-radius: 10px; background: rgba(12, 16, 22, 0.5); }
+  .sidecard .glyph { grid-row: span 2; font-size: 28px; line-height: 1; text-align: center; color: var(--ink); }
+  .sidecard .glyph.empty { color: var(--dim); }
+  .sidecard b { font-weight: 700; font-variation-settings: "CASL" 1; }
+  .sidecard span { color: var(--faded); font-size: 12px; }
+  .clock { display: flex; gap: 14px; margin-top: 10px; color: var(--faded); font-size: 12.5px; }
+  .clock b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .moves { margin-top: 10px; max-height: 172px; overflow-y: auto; display: grid; grid-template-columns: 26px 1fr 1fr;
+    gap: 1px 6px; font-variant-numeric: tabular-nums; font-size: 13px; scrollbar-width: thin; scrollbar-color: var(--stain) transparent; }
+  .moves .n { color: var(--dim); text-align: right; }
+  .moves .m { padding: 1px 6px; border-radius: 6px; }
+  .moves .m.fly::after { content: " ·fly"; color: var(--dim); font-size: 11px; }
+  .moves .m.last { background: rgba(255, 111, 163, 0.16); }
+  .moves .empty { grid-column: 1 / -1; color: var(--dim); font-size: 12px; }
+  .result { margin-top: 10px; font-weight: 700; color: var(--spike); font-variation-settings: "CASL" 1; }
+  .panel p.plain { margin: 0 0 6px; color: var(--faded); font-size: 12.5px; }
+  .panel p.plain b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 640px) {
+    .transport .wide { display: none; }
+    .transport { gap: 5px; padding: 5px; }
+    .transport button, .seg button { padding: 5px 9px; }
+    .rail.left { max-height: 30%; }
+    .moves { max-height: 90px; }
+  }
+</style>
+</head>
+<body class="stage-page">
+<div id="stage"></div>
+
+<header class="topbar">
+  <a class="home" href="index.html">FlyBrain Lab</a>
+  <span class="title">Chess</span>
+  <span class="spacer"></span>
+  <span class="stat num">sim <b id="t-sim">0.0</b> s</span>
+  <span class="stat num optional"><b id="t-rt">–</b>× real time</span>
+  <span class="stat num optional"><b id="t-spk">–</b> neurons spiking</span>
+</header>
+
+<aside class="rail left" id="left">
+  <section class="panel" style="--ch: var(--spike)">
+    <h2 id="g-mode">You vs fly</h2>
+    <div class="turn"><span class="state" id="g-turn">White to move</span><span class="who" id="g-who"></span></div>
+    <div class="sidecard" id="g-card">
+      <span class="glyph empty" id="g-glyph">·</span><b id="g-picked">No piece picked yet</b><span id="g-picked-note">Waiting for the fly to touch one of its pieces</span>
+    </div>
+    <div class="clock"><span>thinking <b id="g-think">0.0</b> s</span><span>walked <b id="g-walk">0</b> mm</span></div>
+    <div class="moves" id="g-moves"><span class="empty">No moves yet.</span></div>
+    <div class="result" id="g-result" hidden></div>
+  </section>
+  <section class="panel" style="--ch: var(--vision)">
+    <h2>How a fly plays chess</h2>
+    <p class="plain"><b>It doesn’t understand chess.</b> The board is just a floor with pieces it can see and bump into; every step comes from its own motor neurons.</p>
+    <p class="plain">On its turn, the first of its pieces with a legal move that it touches is picked up (touch-move rule). The first square that piece can legally reach that the fly then walks onto is its move. chess.js checks legality; nothing steers the fly or chooses for it.</p>
+    <p class="plain" id="ff-note" hidden>The waiting fly is held still on the tray rim at its own edge of the board. Both brains keep running.</p>
+    <p class="note">Square highlights are for you; the fly’s eyes see the board, walls and pieces only. Pawns promote to a queen. If a move takes long, raise the speed: the page never picks for the fly.</p>
+  </section>
+</aside>
+<aside class="rail right" id="right"></aside>
+
+<nav class="transport">
+  <button id="b-play" class="primary">Pause</button>
+  <div class="seg" id="speed" aria-label="Simulation speed">
+    <button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="64">Max</button>
+  </div>
+  <span class="sep"></span>
+  <div class="seg" id="mode" aria-label="Mode">
+    <button data-mode="you">You vs fly</button><button data-mode="ff">Fly vs fly</button>
+  </div>
+  <select id="side" aria-label="Your colour"><option value="w">You: white</option><option value="b">You: black</option></select>
+  <button id="b-new">New game</button>
+  <span class="sep wide"></span>
+  <button id="b-follow" class="wide">Follow fly</button>
+</nav>
+
+<script type="module" src="js/apps/chess.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* theme: follow the portfolio's choice, see js/view/theme.js */try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=/^(specimen|plain|party|swarm|generations|lens|dive)$/.test(t)?t:'dive'</script>
+<title>FlyBrain Lab</title>
+<meta name="description" content="A fruit fly's complete connectome, 165,733 neurons, running live in your browser and driving a virtual fly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%225%22 fill=%22%23ff6fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+<style>
+  html, body { height: auto; min-height: 100%; }
+  body.hub { font-size: 16px; line-height: 1.55; }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--spike); color: var(--on-spike); padding: 8px 12px; border-radius: var(--r-ctl); font-weight: 700; }
+  .skip:focus { top: 12px; }
+
+  .hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); min-height: 100vh; }
+  .intro { padding: 40px clamp(24px, 5vw, 72px) 48px; max-width: 680px; justify-self: end; width: 100%; display: flex; flex-direction: column; }
+
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-variation-settings: "CASL" 1; color: var(--faded); font-size: 15px; }
+  .brand::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--spike); }
+
+  .intro h1 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -0.03em; margin: clamp(40px, 9vh, 96px) 0 22px;
+    font-weight: 850; font-variation-settings: "CASL" 1, "slnt" 0; text-wrap: balance; }
+  .lede { color: var(--faded); font-size: 17.5px; max-width: 34em; margin: 0; }
+  .lede strong { color: var(--ink); font-weight: 650; }
+
+  .exps-head { margin: 44px 0 6px; font-size: 15px; color: var(--faded); font-weight: 700; font-variation-settings: "CASL" 0.6; }
+  .exps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--stain); }
+  .exps li { border-bottom: 1px solid var(--stain); }
+  .exp { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; padding: 16px 14px 16px 16px; margin: 0 -14px 0 -16px;
+    text-decoration: none; color: var(--ink); border-radius: var(--r-ctl); position: relative; }
+  .exp::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 2px; background: var(--spike); opacity: 0; }
+  .exp:hover, .exp:focus-visible, .exp.lit { background: var(--hover); }
+  .exp:hover::before, .exp:focus-visible::before, .exp.lit::before { opacity: 1; }
+  .exp .t { font-size: 21px; font-weight: 800; font-variation-settings: "CASL" 1; letter-spacing: -0.01em; }
+  .exp .d { grid-column: 1; color: var(--faded); font-size: 15px; max-width: 36em; }
+  .exp .uses { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; gap: 5px; }
+  .exp .uses i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); opacity: 0.85; }
+
+  .honest { margin: 26px 0 0; color: var(--faded); font-size: 14.5px; max-width: 36em; }
+  .foot { margin-top: auto; padding-top: 36px; color: var(--dim); font-size: 13px; max-width: 40em; }
+  .foot p { margin: 0 0 6px; }
+  .foot a { color: var(--faded); }
+
+  /* the microscope: a circular field of view with the connectome inside */
+  .scope { position: sticky; top: 0; height: 100vh; margin: 0; display: grid; grid-template-rows: 1fr auto; padding: 24px clamp(16px, 3vw, 40px) 22px 8px; }
+  .fov-wrap { display: grid; place-items: center; min-height: 0; container-type: size; }
+  .fov { position: relative; width: calc(min(100cqw, 100cqh) - 24px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 46%, var(--far) 0%, var(--slide-2) 55%, var(--well) 100%);
+    box-shadow: inset 0 0 0 1px var(--stain), inset 0 0 80px 10px rgba(4, 6, 9, 0.9), 0 0 0 10px var(--slide-2), 0 0 0 11px var(--stain); }
+  .fov canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 50%; cursor: grab; touch-action: pan-y; }
+  .fov canvas:active { cursor: grabbing; }
+  .fov::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(from -0.4deg, rgba(163, 174, 189, 0.45) 0 0.8deg, transparent 0.8deg 6deg);
+    -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 14px), #000 calc(100% - 14px), #000 calc(100% - 6px), transparent calc(100% - 6px));
+            mask: radial-gradient(circle closest-side, transparent calc(100% - 14px), #000 calc(100% - 14px), #000 calc(100% - 6px), transparent calc(100% - 6px)); }
+  .fov .hair { position: absolute; background: rgba(163, 174, 189, 0.22); pointer-events: none; }
+  .fov .hair.h { left: 22px; width: 7%; top: 50%; height: 1px; } .fov .hair.h2 { right: 22px; width: 7%; top: 50%; height: 1px; }
+  .fov .hair.v { top: 22px; height: 7%; left: 50%; width: 1px; } .fov .hair.v2 { bottom: 22px; height: 7%; left: 50%; width: 1px; }
+  .fov .wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 14px; pointer-events: none; transition: opacity 0.6s; }
+  .fov.has-cloud .wait { opacity: 0; }
+
+  .slide-label { position: absolute; right: -2%; bottom: 9%; transform: rotate(-4deg); background: var(--ink); color: var(--slide); border-radius: 3px;
+    padding: 6px 10px 7px; font-size: 12px; line-height: 1.3; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); pointer-events: none; }
+  .slide-label b { display: block; font-style: italic; font-weight: 700; font-variation-settings: "CASL" 0.3, "slnt" -12; font-size: 13px; }
+
+  .scope figcaption { margin-top: 22px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: start; max-width: 760px; width: 100%; justify-self: center; }
+  .live { display: flex; align-items: baseline; gap: 9px; font-size: 14.5px; min-height: 44px; }
+  .live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; transform: translateY(-1px); }
+  .live.on .dot { background: var(--spike); }
+  .live b { font-weight: 650; font-variant-numeric: tabular-nums; }
+  #focus { grid-column: 1 / -1; color: var(--faded); font-size: 14px; min-height: 42px; }
+  .scope .legend { grid-column: 1 / -1; margin: 0; font-size: 12.5px; gap: 2px 4px; }
+  .scope .legend button { all: unset; cursor: default; padding: 2px 6px; border-radius: 6px; color: var(--faded); }
+  .scope .legend button:hover, .scope .legend button:focus-visible { background: var(--hover-2); color: var(--ink); }
+  .scope .legend button:focus-visible { outline: 2px solid var(--spike); }
+  .scope .legend button::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+  #b-run { font-size: 13.5px; }
+  #b-run[hidden] { display: none; }
+
+  @media (max-width: 960px) {
+    .hub-grid { grid-template-columns: 1fr; }
+    .scope { position: relative; height: auto; order: -1; padding: 16px 16px 4px; }
+    .fov-wrap { container-type: normal; }
+    #focus { min-height: 0; }
+    .live { min-height: 0; }
+    .fov { width: min(100%, 72vh, 560px); }
+    .intro { justify-self: center; padding-top: 8px; }
+    .intro .brand { position: absolute; top: 18px; left: 18px; z-index: 2; }
+    .intro h1 { margin-top: 18px; }
+  }
+  </style>
+</head>
+<body class="hub">
+<a class="skip" href="#experiments">Skip to the experiments</a>
+<main class="hub-grid">
+  <section class="intro">
+    <div class="brand">FlyBrain Lab</div>
+    <h1>A whole fly brain, running in your browser</h1>
+    <p class="lede">This is the complete wiring of a male fruit fly’s brain and nerve cord: <strong>165,733 neurons</strong> and <strong>10.2 million connections</strong>, traced from electron microscope images. Here it runs as a spiking network on your graphics card and moves a virtual fly. Nothing in the code tells the fly where to go. One part is hand-made: the simple mapping from motor-neuron spikes to the body’s walking and turning.</p>
+
+    <h2 class="exps-head" id="experiments">Experiments</h2>
+    <ul class="exps">
+      <li><a class="exp" href="container.html" data-exp="container">
+        <span class="t">The container</span>
+        <span class="d">A fly on a table with fruit. Move the food, change the wind, tie the fly to a string, make it hungry.</span>
+        <span class="uses" aria-hidden="true"><i style="--c:var(--smell)"></i><i style="--c:var(--taste)"></i><i style="--c:var(--wind)"></i><i style="--c:var(--vision)"></i><i style="--c:var(--touch)"></i></span></a></li>
+      <li><a class="exp" href="feed.html" data-exp="feed">
+        <span class="t">Brain feed</span>
+        <span class="d">A fly in an armchair scrolls short videos on a phone. Does anything hold its attention? A twin with its screen off is the control.</span>
+        <span class="uses" aria-hidden="true"><i style="--c:var(--vision)"></i><i style="--c:var(--r-optic)"></i><i style="--c:var(--r-motor)"></i></span></a></li>
+      <li><a class="exp" href="chess.html" data-exp="chess">
+        <span class="t">Chess</span>
+        <span class="d">Play a game against the fly, or set two flies against each other.</span>
+        <span class="uses" aria-hidden="true"><i style="--c:var(--vision)"></i><i style="--c:var(--r-central)"></i></span></a></li>
+      <li><a class="exp" href="paths.html" data-exp="paths">
+        <span class="t">Find a path</span>
+        <span class="d">Draw walkways over empty space and see whether the fly reaches the goal.</span>
+        <span class="uses" aria-hidden="true"><i style="--c:var(--touch)"></i><i style="--c:var(--vision)"></i><i style="--c:var(--r-cord)"></i></span></a></li>
+      <li><a class="exp" href="creatures.html" data-exp="creatures">
+        <span class="t">Same brain, other bodies</span>
+        <span class="d">A male fly, a female fly and other insects, all driven by the same connectome.</span>
+        <span class="uses" aria-hidden="true"><i style="--c:var(--r-descending)"></i><i style="--c:var(--r-ascending)"></i><i style="--c:var(--r-motor)"></i></span></a></li>
+    </ul>
+
+    <p class="honest">Everything runs in your browser on WebGPU. It needs a current Chrome or Edge, or Safari 26.</p>
+
+    <div class="foot">
+      <p>The fly does not learn: the connectome holds the wiring, not the rules for how synapses change.</p>
+      <p>Wiring from the male CNS connectome v1.0 (<a href="https://www.janelia.org/project-team/flyem/male-cns-connectome">Janelia, Google and Cambridge</a>). Fly model by Poly by Google (CC BY 3.0), food models by Kenney (CC0).</p>
+    </div>
+  </section>
+
+  <figure class="scope" aria-labelledby="live-text">
+    <div class="fov-wrap">
+      <div class="fov" id="fov">
+        <canvas id="cloud" aria-hidden="true"></canvas>
+        <span class="hair h"></span><span class="hair h2"></span><span class="hair v"></span><span class="hair v2"></span>
+        <div class="wait">Placing 165,733 neurons</div>
+        <div class="slide-label" aria-hidden="true"><b>Drosophila melanogaster</b>male, whole CNS</div>
+      </div>
+    </div>
+    <figcaption>
+      <div class="live" id="live"><span class="dot"></span><span id="live-text">Each dot is one neuron, at its real position.</span></div>
+      <button id="b-run" hidden>Pause</button>
+      <div id="focus" aria-live="polite"></div>
+      <div class="legend" id="legend"></div>
+    </figcaption>
+  </figure>
+</main>
+<script type="module" src="js/apps/hub.js"></script>
+</body>
+</html>

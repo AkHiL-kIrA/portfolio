@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* theme: follow the portfolio's choice, see js/view/theme.js */try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=/^(specimen|plain|party|swarm|generations|lens|dive)$/.test(t)?t:'dive'</script>
+<title>Find a path · FlyBrain Lab</title>
+<meta name="description" content="Draw a bridge of light between two glass slides and watch a fruit fly, driven only by its full connectome, try to cross to a banana.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="css/paths.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body class="stage-page">
+<div id="stage"></div>
+
+<header class="topbar">
+  <a class="home" href="index.html">FlyBrain Lab</a>
+  <span class="title">Find a path</span>
+  <span class="spacer"></span>
+  <span class="stat num"><b id="t-mode">Watch</b></span>
+  <span class="stat num optional">sim <b id="t-sim">0.0</b> s</span>
+  <span class="stat num optional"><b id="t-rt">–</b>× real time</span>
+</header>
+
+<aside class="rail left" id="left">
+  <section class="panel" style="--ch: var(--vision)">
+    <h2>Your paths</h2>
+    <div class="tools">
+      <button id="b-draw" class="primary">Draw a path</button>
+      <button id="b-undo" title="Remove the last path">Undo</button>
+      <button id="b-clear">Clear</button>
+    </div>
+    <div class="tools">
+      <span class="lbl">width</span>
+      <div class="seg" id="width" aria-label="Path width">
+        <button data-w="4">4</button><button data-w="6">6</button><button data-w="8" class="on">8</button><button data-w="12">12</button>
+      </div>
+      <span class="lbl">mm</span>
+    </div>
+    <ul class="pathlist" id="pathlist"></ul>
+    <p class="link" id="link"></p>
+    <p class="note">Drag on the dark space from the start slide to the goal slide. A fly is 2.5 mm long. Changing paths resets the results.</p>
+  </section>
+
+  <section class="panel" style="--ch: var(--touch)">
+    <h2>Results</h2>
+    <div class="stats">
+      <div><b id="s-att" class="num">0</b><span>attempts</span></div>
+      <div><b id="s-goal" class="num">0</b><span>reached goal</span></div>
+      <div><b id="s-fall" class="num">0</b><span>fell</span></div>
+      <div><b id="s-time" class="num">0</b><span>timed out</span></div>
+      <div><b id="s-rate" class="num">–</b><span>success rate</span></div>
+      <div><b id="s-ttg" class="num">–</b><span>median time to goal</span></div>
+    </div>
+    <p class="bypath" id="s-path"></p>
+    <figure class="chart" id="chart">
+      <figcaption>Success rate so far, by attempt</figcaption>
+      <svg id="chart-svg" role="img" aria-label="Cumulative success rate over attempts"></svg>
+      <div class="key"><span style="--c: var(--touch)">reached goal</span><span style="--c: var(--danger)">fell</span><span style="--c: var(--dim)">timed out</span></div>
+      <div class="tip" id="chart-tip" hidden></div>
+    </figure>
+  </section>
+
+  <section class="panel" style="--ch: var(--spike)" id="learn">
+    <h2>Will it learn?</h2>
+    <div id="learn-off">
+      <p class="answer"><b>Not as it comes.</b> In the plain connectome model, connections never change, so every attempt is a fresh try. The brain holds under a second of short-term state (adaptation, synaptic depression) and nothing longer.</p>
+      <p class="note">Real flies learn through dopamine-gated plasticity in the mushroom body. <b>Learning</b> (bottom bar) switches that on, with the modeling choices listed there: scented paths, dopamine after a fall or a success, and synapses that can weaken.</p>
+    </div>
+    <div id="learn-on" hidden>
+      <p class="answer"><b>Learning is on.</b> Each path has its own smell. After a fall, the fly's PPL1 dopamine neurons fire for 1 s (punishment); at the goal, its PAM dopamine neurons fire for 1 s (reward). Dopamine weakens the synapses from the Kenyon cells that were active just before, which are the ones that encoded the smell of the path it was on.</p>
+      <div class="tools"><button id="b-fork">Fork</button><button id="b-train">Training path</button><button id="b-two">Two-path test</button><button id="b-forget">Reset memory</button></div>
+      <p class="note"><b>Fork</b>: two short bridges with different smells leave the start slide, one up and one down. One leads to the banana (reward), the other ends over the dark (fall, punishment), so the smell now predicts the outcome. Press again to swap the side and which smell is rewarded. The chart then shows how often the flies choose the rewarded branch.</p>
+      <p class="note"><b>Training path</b> is easy on purpose: the goal slide moves close and one short, wide, straight path joins them, so the fly reaches the banana often enough for the reward to happen at all. On the full-size paths it almost never does.</p>
+      <figure class="chart" id="lchart">
+        <figcaption>Blocks of 5 attempts: success rate and choice of path A</figcaption>
+        <svg id="lchart-svg" role="img" aria-label="Learning curve"></svg>
+        <div class="key" id="lchart-key"></div>
+      </figure>
+      <h3 class="sub">Mushroom-body synapses, fly 1 <span id="w-state"></span></h3>
+      <div class="weights" id="weights"></div>
+      <p class="note">Bar: share of that compartment’s Kenyon cell → output neuron synapses weakened by more than 10 %. A dot lights when its dopamine neurons burst.</p>
+      <details class="honest">
+        <summary>What is biology, what is our assumption</summary>
+        <p><b>From the connectome and experiments:</b> which Kenyon cells each smell reaches, which output neurons (MBONs) they contact, and which dopamine neurons cover each compartment (male CNS connectome). The kind of change: dopamine weakens the synapses of Kenyon cells that were recently active (Hige et al. 2015; Cohn et al. 2015). PPL1 neurons signal punishment and PAM neurons reward (Claridge-Chang et al. 2009; Liu et al. 2012; Aso et al. 2014). Everything after the MBONs is the unmodified connectome: no code turns a memory into a choice.</p>
+        <p><b>Our assumptions:</b></p>
+        <ul>
+          <li><b>Kenyon-cell fix.</b> In the plain model, Kenyon cells never fire. Three measured changes make about 1–6 % of them answer a smell, as in real flies (Turner et al. 2008):
+            <ul>
+              <li>Excitatory antennal-lobe local neurons reach projection neurons only by electrical coupling, so we drop their chemical synapses onto them (Yaksi &amp; Wilson 2010).</li>
+              <li>Projection-neuron outputs get no short-term depression.</li>
+              <li>Kenyon cells use their measured firing thresholds.</li>
+            </ul>
+          </li>
+          <li><b>No output boost.</b> We tested making mushroom-body output to the rest of the brain stronger (×1 to ×64). In real flies, driving some of these output neurons makes them avoid a place and driving others makes them stay (Aso et al. 2014). In this model no strength gave that result, so the page does not offer a boost.</li>
+          <li><b>Fork.</b> Short bridges leave the start slide’s top and bottom edges, with no shared stem. Most falls happen off the start slide, and with longer branches fewer than 1 in 10 attempts reached the goal in our tests. With these bridges, before any learning, flies picked each side about equally and about 1 attempt in 4 reached the goal. <b>Result</b> (8 learners vs 8 controls, 10 minutes each): the memory formed (synapses weakened 2–12 %), but learners chose the rewarded branch no more often than controls (46 % vs 49 %, p = 0.26). In this model the mushroom-body output does not reach the walking circuits strongly enough, so the memory has no way to change behaviour. A uniform boost of that output did not reproduce real flies’ responses (Aso et al. 2014), so we did not add one.</li>
+          <li><b>Scents.</b> Each one is a simplified set of 4–5 glomeruli, not a measured odor profile.</li>
+          <li><b>Shock and sugar.</b> We fire the dopamine neurons directly (PPL1 at 50 Hz, PAM at 30 Hz, for 1 s), as optogenetic experiments do. This model has no pain sensors, and sugar taste does not reach PAM neurons here.</li>
+          <li><b>Rates.</b> We chose these numbers:
+            <ul>
+              <li>Learning rate: one pairing weakens a synapse by about half.</li>
+              <li>Kenyon-cell trace: 2 s.</li>
+              <li>Recovery: about 10 min.</li>
+              <li>Teaching signal: only dopamine bursts above the neurons’ usual firing.</li>
+            </ul>
+          </li>
+        </ul>
+        <p><b>What to expect:</b> the synapse changes are real model output. Whether the fly then picks a different path is an open question. Smell barely steers this model fly, and both antennae smell the same path. In our tests so far the memory forms (synapses for the punished smell weaken much more than for the other smell), but the flies’ choices do not change measurably. On the training path the reward does happen (about 1 attempt in 6), and both reward and punishment synapses weaken, yet learners and controls reach the goal about equally often (17.6 % vs 15.4 % over 10 minutes). We report it either way. In Fast ×8, flies 5–8 are controls with frozen synapses.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel" style="--ch: var(--smell)">
+    <h2>What reaches the fly</h2>
+    <ul class="facts">
+      <li><i style="--c: var(--smell)"></i><span><b>Smell and taste:</b> the banana’s real volatile mix, as a halo plus a plume that a gentle breeze carries from the goal toward the start.</span></li>
+      <li><i style="--c: var(--vision)"></i><span><b>Sight:</b> its 3,549 photoreceptors see lit glass and a dark drop, so path edges are visible.</span></li>
+      <li><i style="--c: var(--touch)"></i><span><b>Touch:</b> leg bristles fire at 40 Hz while a leg stands on glass and fall silent over the edge. <em>This ground-contact signal is our modeling choice</em>; the connectome does not say how real leg sensors encode standing.</span></li>
+    </ul>
+    <p class="note">The fly falls when the middle of its body leaves the glass. Each attempt starts at a random spot and heading on the start slide, with 2 s for the body to settle, and ends at the goal, on a fall, or after 90 s.</p>
+  </section>
+</aside>
+
+<aside class="rail right" id="right"></aside>
+
+<nav class="transport" id="transport">
+  <button id="b-play" class="primary">Pause</button>
+  <div class="seg" id="mode" aria-label="Mode">
+    <button data-mode="watch" class="on" title="One fly at a time">Watch</button><button data-mode="fast" title="Eight flies at once, each an independent attempt">Fast ×8</button>
+  </div>
+  <div class="seg" id="speed" aria-label="Simulation speed">
+    <button data-speed="0.5">½×</button><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="8">Max</button>
+  </div>
+  <span class="sep"></span>
+  <button id="b-top">Top view</button>
+  <button id="b-follow" class="optional">Follow fly</button>
+  <button id="b-odor" class="on">Odor map</button>
+  <button id="b-breeze" class="on optional">Breeze</button>
+  <button id="b-learn" title="Scented paths, dopamine after falls and successes, plastic mushroom-body synapses">Learning</button>
+</nav>
+
+<script type="module" src="js/apps/paths.js"></script>
+</body>
+</html>

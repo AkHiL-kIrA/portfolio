@@ -1,0 +1,177 @@
+/* FlyBrain Lab — shared design system.
+   The 3D scene is the specimen, panels are flat instrument readouts on top of it.
+   Palette follows the portfolio's "Dive" theme: cool blue-grey tissue, one accent (spike pink).
+   Each sense keeps a fixed channel colour, like the channels of a fluorescence microscope.
+
+   THEMES: :root holds the Dive palette, the default. The inline head script in every page sets
+   <html data-theme="..."> from the portfolio's localStorage "theme". To add a theme, write one
+   [data-theme="x"] { ... } block AFTER :root that overrides these variables. Scenes and canvases
+   read them through js/view/theme.js colors(), so nothing else has to change. */
+
+@import url("https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,MONO@-15..0,300..900,0..1,0..1&display=swap");
+
+:root {
+  /* surfaces */
+  --slide: #0c1016;          /* page background (Dive near tissue) */
+  --slide-2: #151c26;        /* raised surface: cards, selects, toasts */
+  --far: #1a232e;            /* far tissue */
+  --well: #080b10;           /* inset canvases: charts, maps, rasters */
+  --glass: rgba(12, 16, 22, 0.85);   /* flat panels over the scene (Dive --panel) */
+  --ink: #e9eef5;
+  --faded: #a3aebd;          /* 5.6:1 or better on panels */
+  --dim: #909cae;            /* 4.5:1 or better on panels, even over the bright table */
+  --stain: #2a3648;          /* hairlines, borders */
+  --track: #1f2833;          /* resting bars */
+  --hover: rgba(124, 141, 168, 0.14);
+  --hover-2: rgba(124, 141, 168, 0.26);
+  --spike: #ff6fa3;          /* the one accent: action, focus, firing */
+  --spike-soft: rgba(255, 111, 163, 0.18);
+  --on-spike: #1a0b16;       /* text on a spike-pink fill */
+  --calcium: #ffe3c2;        /* brightest flash */
+  --soma: #7c8da8;           /* cool grey-blue: neutral panels, nerve cord */
+  --tube: #3a4a63;
+  --tube-hi: #a9bcd6;
+
+  /* sense channels */
+  --smell: #f2b84b;
+  --taste: #ff6fa3;
+  --wind: #7fc8f8;
+  --vision: #e8df84;         /* pale light-yellow (was lavender) */
+  --touch: #8fe3c0;
+  --motor: #e9eef5;
+  --danger: #ff8a7a;
+
+  /* brain regions (point clouds, legends): mostly cool grey, a few channel colours */
+  --r-sensory: var(--smell);
+  --r-central: var(--spike);
+  --r-optic: var(--tube-hi);
+  --r-descending: var(--touch);
+  --r-ascending: var(--wind);
+  --r-cord: var(--soma);
+  --r-motor: var(--ink);
+  --r-other: #5c6b82;
+
+  /* 3D scene (read by js/view/stage.js and the apps through colors()) */
+  --scene: #10151c;          /* background and fog */
+  --floor: #161d26;          /* room floor around a table */
+  --light-sky: #dfe8f5;      /* hemisphere light, top */
+  --light-ground: #1c242f;   /* hemisphere light, bottom */
+  --light-sun: #fff1e2;
+  --glass-tint: #d6e2ee;     /* glass walls and slides */
+  --grid: #222c3a;
+  --grid-hi: #2e3b4f;
+
+  --font: "Recursive", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-panel: 10px;
+  --r-ctl: 8px;
+  --pad: 14px;
+  color-scheme: dark;
+}
+
+/* Next theme goes here, e.g.
+[data-theme="specimen"] { color-scheme: light; --slide: #EEF0F5; --ink: #221A42; ... } */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--slide); color: var(--ink); font-family: var(--font);
+  font-variation-settings: "CASL" 0, "MONO" 0; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+body.stage-page { overflow: hidden; }
+a { color: var(--spike); }
+:focus-visible { outline: 2px solid var(--spike); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+h1, h2, h3 { font-variation-settings: "CASL" 1; font-weight: 800; letter-spacing: -0.015em; margin: 0; }
+h1 { font-size: 22px; }
+h2 { font-size: 13px; font-weight: 700; color: var(--faded); letter-spacing: 0; font-variation-settings: "CASL" 0.6; }
+
+/* ---------------------------------------------------------------- stage layout */
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+
+.topbar { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 14px;
+  padding: 8px 10px 8px 16px; background: var(--glass); border: 1px solid var(--stain); border-radius: var(--r-panel);
+  backdrop-filter: blur(10px); z-index: 5; }
+.topbar .home { color: var(--faded); text-decoration: none; font-weight: 700; font-variation-settings: "CASL" 1; }
+.topbar .home:hover { color: var(--ink); }
+.topbar .title { font-weight: 800; font-variation-settings: "CASL" 1; font-size: 16px; }
+.topbar .spacer { flex: 1; }
+.topbar .stat { color: var(--faded); white-space: nowrap; }
+.topbar .stat b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.rail { position: fixed; top: 74px; bottom: 76px; width: 268px; display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto; z-index: 4; scrollbar-width: thin; scrollbar-color: var(--stain) transparent; }
+.rail.left { left: 12px; }
+.rail.right { right: 12px; }
+
+.panel { background: var(--glass); border: 1px solid var(--stain); border-radius: var(--r-panel); padding: 12px var(--pad);
+  backdrop-filter: blur(10px); }
+.panel > h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.panel > h2::before { content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--ch, var(--soma)); }
+.panel .note { color: var(--dim); font-size: 12px; margin: 6px 0 0; }
+
+/* readout rows: label, bar, value */
+.readout { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 8px; min-height: 19px; }
+.readout.pair { grid-template-columns: 52px 1fr 1fr; }
+.readout .label { color: var(--faded); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.readout .val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--ch, var(--ink)); border-radius: 3px; transition: width 0.12s linear; }
+.colhead { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 8px; color: var(--dim); font-size: 11.5px; margin-bottom: 2px; }
+
+.state { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-variation-settings: "CASL" 1; font-size: 15px; }
+.state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--st, var(--dim)); }
+
+/* ---------------------------------------------------------------- transport bar */
+.transport { position: fixed; left: 12px; right: 12px; bottom: 12px; margin-inline: auto; width: fit-content; display: flex; align-items: center; gap: 8px;
+  padding: 7px; background: var(--glass); border: 1px solid var(--stain); border-radius: 999px; backdrop-filter: blur(10px); z-index: 5;
+  max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: center; }
+.transport .sep { width: 1px; height: 22px; background: var(--stain); margin: 0 2px; }
+
+button, .btn { font: inherit; font-weight: 600; color: var(--ink); background: var(--hover); border: 1px solid var(--stain);
+  border-radius: var(--r-ctl); padding: 6px 12px; cursor: pointer; line-height: 1.2; }
+.transport button { border-radius: 999px; }
+button:hover { background: var(--hover-2); }
+button.on { background: var(--hover-2); border-color: var(--spike); }
+button.primary { background: var(--spike); border-color: var(--spike); color: var(--on-spike); }
+button.primary:hover { filter: brightness(1.08); }
+button:disabled { opacity: 0.45; cursor: default; }
+.seg { display: inline-flex; border: 1px solid var(--stain); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 6px 10px; }
+.seg button.on { background: var(--hover-2); box-shadow: inset 0 -2px 0 var(--spike); }
+
+label.ctl { display: inline-flex; align-items: center; gap: 8px; color: var(--faded); white-space: nowrap; }
+input[type="range"] { accent-color: var(--spike); width: 110px; }
+select { font: inherit; color: var(--ink); background: var(--slide-2); border: 1px solid var(--stain); border-radius: var(--r-ctl); padding: 5px 8px; }
+
+/* ---------------------------------------------------------------- canvases inside panels */
+canvas.eye { width: 100%; height: 118px; display: block; background: #000; border-radius: 8px; }
+canvas.brain { width: 100%; height: 230px; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--faded); font-size: 11.5px; margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--c); }
+
+/* ---------------------------------------------------------------- loading / no-WebGPU */
+.boot { position: fixed; inset: 0; display: grid; place-items: center; background: var(--slide); z-index: 20; padding: 24px; }
+.boot .card { width: min(460px, 100%); }
+.boot h1 { font-size: 26px; margin-bottom: 6px; }
+.boot p { color: var(--faded); margin: 0 0 14px; }
+.boot .progress { height: 4px; background: var(--stain); border-radius: 2px; overflow: hidden; }
+.boot .progress > i { display: block; height: 100%; width: 0; background: var(--spike); transition: width 0.2s; }
+.boot .step { color: var(--dim); font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.boot.error h1 { color: var(--danger); }
+
+.toast { position: fixed; left: 50%; top: 74px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); text-align: center; background: var(--slide-2); border: 1px solid var(--stain);
+  border-radius: 999px; padding: 7px 14px; z-index: 6; color: var(--ink); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+
+@media (max-width: 900px) {
+  .rail { width: 220px; }
+  .rail.right { display: none; }
+}
+@media (max-width: 640px) {
+  .rail.left { top: auto; bottom: 76px; left: 12px; right: 12px; width: auto; max-height: 34%; }
+  .topbar .stat.optional { display: none; }
+  .transport { border-radius: 20px; }
+  .transport .sep { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

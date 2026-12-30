@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* theme: follow the portfolio's choice, see js/view/theme.js */try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=/^(specimen|plain|party|swarm|generations|lens|dive)$/.test(t)?t:'dive'</script>
+<title>Brain feed · FlyBrain Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%225%22 fill=%22%23ff6fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="css/feed.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body class="stage-page feed-page">
+<div id="stage" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="home" href="index.html">FlyBrain Lab</a>
+  <span class="title">Brain feed</span>
+  <span class="spacer"></span>
+  <span class="stat num">sim <b id="t-sim">0.0</b> s</span>
+  <span class="stat num optional"><b id="t-rt">–</b>× real time</span>
+  <span class="stat num optional"><b id="t-spk">–</b> spiking</span>
+</header>
+
+<!-- left: what the fly is scrolling -->
+<section class="reel" id="reel" aria-label="The fly's phone">
+  <div class="handset">
+    <div class="screen" id="screen">
+      <video class="clip" id="vid-a" muted playsinline preload="auto" aria-hidden="true"></video>
+      <video class="clip" id="vid-b" muted playsinline preload="auto" aria-hidden="true"></video>
+      <div class="dark" id="dark" hidden>Screen off</div>
+      <div class="chip" id="r-cat">–</div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="caption">
+        <b id="r-title">Loading clips</b>
+        <a id="r-credit" href="#" target="_blank" rel="noopener"></a>
+      </div>
+      <div class="watchbar" aria-hidden="true"><i id="r-bar"></i></div>
+    </div>
+  </div>
+  <div class="reel-meta">
+    <div class="clock num"><b id="r-t">0.0</b> / <span id="r-dur">0.0</span> s <span class="dim" id="r-pace"></span></div>
+    <ol class="history" id="history" aria-label="Last clips"></ol>
+  </div>
+</section>
+
+<!-- right: the brain -->
+<aside class="rail right feed-rail" id="right" aria-label="Brain readouts">
+  <section class="panel" style="--ch: var(--spike)" aria-labelledby="h-swipe">
+    <h2 id="h-swipe">Swipe readout</h2>
+    <div class="bignum num"><b id="x-now">–</b><small>Hz above baseline</small><span class="spacer"></span><span class="thr num">swipe at <b id="x-thr">–</b></span></div>
+    <canvas class="plot" id="x-plot" aria-label="Right foreleg motor neurons over the last 12 seconds"></canvas>
+    <details class="note">
+      <summary>Body controller: hand-made</summary>
+      The brain is the real wiring; the step from spikes to a swipe is one rule we wrote. Signal: the firing rate of the
+      67 motor neurons of the right front leg, minus its own slow average (20 s). When it stays <b id="x-rule">–</b> above that average
+      for <b id="x-hold">–</b> ms, the leg swipes. The rule never looks at the video. We set the threshold once, from a 4-minute run
+      before any comparison, so that a fly swipes every 6 s or so. If no swipe comes before the clip ends, the clip counts as watched fully.
+      The chair holds the body still, so walking commands move nothing. The pose, the lean and the idle motion of the 3D fly are
+      animation; only the swipe and the lifted front leg come from the brain. Fast mode is on: the brain runs one 10 ms tick ahead
+      of the body, which makes no difference to a fly in a chair.
+    </details>
+  </section>
+
+  <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-att">
+    <h2 id="h-att">What held its attention</h2>
+    <div class="legend2"><span class="k-on">video</span><span class="k-off">screen off twin</span><span class="spacer"></span><span class="dim">share of clip watched</span></div>
+    <div id="cats" class="cats"></div>
+    <dl class="facts2 num" id="facts"></dl>
+    <p class="note" id="verdict-note">Needs about 20 clips before the comparison means much.</p>
+    <p class="note">Our reference run (15 min of brain time, 112 clips with video, 108 with the screen off): the fly watched 68% of each
+      clip with the video and 71% with the screen off (permutation p = 0.52). Correlation with brightness r = +0.12, with motion r = +0.06
+      (screen off: −0.15 and +0.13). So far, no sign that the content holds its attention. Test: <code>tests/feed_headless.html</code>.</p>
+  </section>
+
+  <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-path">
+    <h2 id="h-path">Where the picture goes</h2>
+    <div class="colhead path"><span></span><span>video</span><span>off</span></div>
+    <div id="path"></div>
+    <p class="note limit">Known limit: in this model, vision stops at the medulla. The lamina answers the screen (compare the two
+      columns), but the medulla does not change with the picture: its Tm and T4/T5 cells stay silent and the few that fire (Mi) fire
+      the same with the screen off. So nothing about the content reaches the rest of the brain. Expect the swipes to follow noise, and at most brightness
+      and flicker, not what a clip shows.</p>
+  </section>
+
+  <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-eye">
+    <h2 id="h-eye">What its eyes get</h2>
+    <div id="eye"></div>
+    <p class="note" id="eye-cover"></p>
+  </section>
+</aside>
+
+<nav class="transport" id="transport" aria-label="Simulation controls">
+  <button id="b-play" class="primary">Pause</button>
+  <div class="seg" id="speed" role="group" aria-label="Simulation speed">
+    <button data-speed="1" class="on" aria-label="Real time">1×</button><button data-speed="8" aria-label="As fast as the GPU can go">Max</button>
+  </div>
+  <span class="sep"></span>
+  <button id="b-eye" class="on" aria-pressed="true" title="Feed the image to lamina columns whose photoreceptors are not traced">Complete eye</button>
+  <button id="b-twin" aria-pressed="false" title="Show the control fly: same brain, same feed, phone screen off">Show twin's phone</button>
+</nav>
+
+<script type="module" src="js/apps/feed.js"></script>
+</body>
+</html>

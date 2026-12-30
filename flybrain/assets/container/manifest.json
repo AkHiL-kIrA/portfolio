@@ -1,0 +1,822 @@
+{
+ "about": "3D assets for The container scene presets. Units mm, glTF Y-up, origin at the base centre (y = 0 is the table). World (x, y) -> three (x, height, -y). Meshes are quantized (KHR_mesh_quantization, no decoder needed); textures are WebP (EXT_texture_webp). Taste and vision numbers are suggested model assumptions.",
+ "fields": {
+  "size_mm": "[x, height, depth] of the model as authored",
+  "footprint_radius_mm": "circle around the origin that holds the whole model (collision / contact)",
+  "footprint_box_mm": "[x, depth] for long models; better than the circle",
+  "taste": "{sugar, water, bitter} 0..1 when a leg touches it, or null",
+  "vision_rgbu": "fly-vision colour: linear red, green, blue + UV reflectance 0..1 (for world.render)",
+  "ripenable": "true: use js/view/ripen.js and the ripen block below"
+ },
+ "ground_usage": "Plane in mm: texture.repeat = plane_size_mm / tile_mm for true scale (or 2-3x that for visible detail); RepeatWrapping; color map in SRGBColorSpace; arm = R occlusion, G roughness, B metalness (use as aoMap + roughnessMap + metalnessMap with metalness 0).",
+ "ground": {
+  "kitchen_wood": {
+   "presets": [
+    "kitchen"
+   ],
+   "tile_mm": 600,
+   "rgbu": [
+    0.62,
+    0.48,
+    0.34,
+    0.08
+   ],
+   "source": "Poly Haven 'kitchen_wood' (Rob Tuytel), CC0",
+   "maps": {
+    "map": "ground/kitchen_wood_color.webp",
+    "normalMap": "ground/kitchen_wood_normal.webp",
+    "aoRoughnessMetalness": "ground/kitchen_wood_arm.webp"
+   }
+  },
+  "orchard_soil": {
+   "presets": [
+    "orchard"
+   ],
+   "tile_mm": 1300,
+   "rgbu": [
+    0.12,
+    0.09,
+    0.06,
+    0.03
+   ],
+   "source": "Poly Haven 'brown_mud_leaves_01' (Rob Tuytel), CC0",
+   "maps": {
+    "map": "ground/orchard_soil_color.webp",
+    "normalMap": "ground/orchard_soil_normal.webp",
+    "aoRoughnessMetalness": "ground/orchard_soil_arm.webp"
+   }
+  },
+  "lab_bench": {
+   "presets": [
+    "lab"
+   ],
+   "tile_mm": 200,
+   "rgbu": [
+    0.33,
+    0.34,
+    0.36,
+    0.12
+   ],
+   "source": "generated (tools/container_assets/textures.py), CC0",
+   "maps": {
+    "map": "ground/lab_bench_color.webp",
+    "normalMap": "ground/lab_bench_normal.webp",
+    "aoRoughnessMetalness": "ground/lab_bench_arm.webp"
+   }
+  },
+  "picnic_gingham": {
+   "presets": [
+    "picnic"
+   ],
+   "tile_mm": 400,
+   "rgbu": [
+    0.55,
+    0.22,
+    0.2,
+    0.08
+   ],
+   "source": "Poly Haven 'fabric_pattern_07' col_1 (Rob Tuytel), CC0",
+   "maps": {
+    "map": "ground/picnic_gingham_color.webp",
+    "normalMap": "ground/picnic_gingham_normal.webp",
+    "aoRoughnessMetalness": "ground/picnic_gingham_arm.webp"
+   }
+  }
+ },
+ "assets": {
+  "cutting_board": {
+   "file": "cutting_board.glb",
+   "presets": [
+    "kitchen"
+   ],
+   "size_mm": [
+    100.0,
+    8.0,
+    62.0
+   ],
+   "footprint_radius_mm": 55.53,
+   "triangles": 776,
+   "taste": null,
+   "vision_rgbu": [
+    0.3,
+    0.17,
+    0.09,
+    0.06
+   ],
+   "ripenable": false,
+   "notes": "Walnut board, 8 mm high: a platform the fly can climb onto."
+  },
+  "ceramic_bowl": {
+   "file": "ceramic_bowl.glb",
+   "presets": [
+    "kitchen"
+   ],
+   "size_mm": [
+    70.6,
+    31.9,
+    70.6
+   ],
+   "footprint_radius_mm": 35.3,
+   "triangles": 2800,
+   "taste": null,
+   "vision_rgbu": [
+    0.55,
+    0.62,
+    0.52,
+    0.12
+   ],
+   "ripenable": false,
+   "notes": "Stoneware bowl, celadon glaze. Hollow: a 32 mm wall, open top."
+  },
+  "cider_puddle": {
+   "file": "cider_puddle.glb",
+   "presets": [
+    "kitchen"
+   ],
+   "size_mm": [
+    35.02,
+    0.68,
+    27.72
+   ],
+   "footprint_radius_mm": 21.85,
+   "triangles": 2296,
+   "taste": {
+    "sugar": 0.55,
+    "water": 0.9,
+    "bitter": 0.05
+   },
+   "vision_rgbu": [
+    0.45,
+    0.25,
+    0.06,
+    0.08
+   ],
+   "ripenable": false,
+   "notes": "Spilled apple cider, 0.7 mm deep, alpha-blended. Pair with a fermenting-fruit odour (acetic acid / ethanol)."
+  },
+  "crumbs": {
+   "file": "crumbs.glb",
+   "presets": [
+    "kitchen",
+    "picnic"
+   ],
+   "size_mm": [
+    18.39,
+    3.27,
+    11.37
+   ],
+   "footprint_radius_mm": 9.89,
+   "triangles": 1440,
+   "taste": {
+    "sugar": 0.25,
+    "water": 0.0,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.7,
+    0.5,
+    0.25,
+    0.06
+   ],
+   "ripenable": false,
+   "notes": "18 bread crumbs in one mesh, 0.4-2 mm each."
+  },
+  "leaf_apple": {
+   "file": "leaf_apple.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    42.41,
+    2.95,
+    19.5
+   ],
+   "footprint_radius_mm": 22.78,
+   "triangles": 964,
+   "taste": null,
+   "vision_rgbu": [
+    0.55,
+    0.42,
+    0.08,
+    0.03
+   ],
+   "ripenable": false,
+   "notes": "Fallen apple leaf, yellow. Single-sided sheet (doubleSided material).",
+   "footprint_box_mm": [
+    42.41,
+    19.5
+   ]
+  },
+  "leaf_oak": {
+   "file": "leaf_oak.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    39.85,
+    4.05,
+    29.42
+   ],
+   "footprint_radius_mm": 24.52,
+   "triangles": 1092,
+   "taste": null,
+   "vision_rgbu": [
+    0.25,
+    0.12,
+    0.04,
+    0.03
+   ],
+   "ripenable": false,
+   "notes": "Fallen oak leaf, russet."
+  },
+  "leaf_maple": {
+   "file": "leaf_maple.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    27.45,
+    4.24,
+    29.7
+   ],
+   "footprint_radius_mm": 18.25,
+   "triangles": 1344,
+   "taste": null,
+   "vision_rgbu": [
+    0.6,
+    0.15,
+    0.04,
+    0.03
+   ],
+   "ripenable": false,
+   "notes": "Fallen maple leaf, red-orange."
+  },
+  "twig": {
+   "file": "twig.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    62.77,
+    3.1,
+    18.42
+   ],
+   "footprint_radius_mm": 31.79,
+   "triangles": 412,
+   "taste": null,
+   "vision_rgbu": [
+    0.16,
+    0.12,
+    0.08,
+    0.04
+   ],
+   "ripenable": false,
+   "notes": "Twig with a side branch and buds, lies flat.",
+   "footprint_box_mm": [
+    62.77,
+    18.42
+   ]
+  },
+  "pebble_a": {
+   "file": "pebble_a.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    4.93,
+    2.85,
+    4.13
+   ],
+   "footprint_radius_mm": 2.53,
+   "triangles": 320,
+   "taste": null,
+   "vision_rgbu": [
+    0.3,
+    0.28,
+    0.26,
+    0.06
+   ],
+   "ripenable": false,
+   "notes": "Grey granite pebble."
+  },
+  "pebble_b": {
+   "file": "pebble_b.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    3.7,
+    2.05,
+    3.09
+   ],
+   "footprint_radius_mm": 2.04,
+   "triangles": 320,
+   "taste": null,
+   "vision_rgbu": [
+    0.45,
+    0.35,
+    0.22,
+    0.06
+   ],
+   "ripenable": false,
+   "notes": "Tan sandstone pebble."
+  },
+  "pebble_c": {
+   "file": "pebble_c.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    7.76,
+    4.15,
+    6.87
+   ],
+   "footprint_radius_mm": 4.05,
+   "triangles": 320,
+   "taste": null,
+   "vision_rgbu": [
+    0.1,
+    0.1,
+    0.11,
+    0.04
+   ],
+   "ripenable": false,
+   "notes": "Dark basalt pebble."
+  },
+  "apple_half": {
+   "file": "apple_half.glb",
+   "presets": [
+    "orchard"
+   ],
+   "size_mm": [
+    58.53,
+    33.72,
+    51.74
+   ],
+   "footprint_radius_mm": 29.58,
+   "triangles": 1156,
+   "taste": {
+    "sugar": 0.6,
+    "water": 0.7,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.78,
+    0.68,
+    0.45,
+    0.05
+   ],
+   "ripenable": true,
+   "notes": "Fallen apple half, cut face up (vision colour = cut face). Ripenable; bruise mask on the ground side."
+  },
+  "petri_dish": {
+   "file": "petri_dish.glb",
+   "presets": [
+    "lab"
+   ],
+   "size_mm": [
+    90.0,
+    14.05,
+    90.0
+   ],
+   "footprint_radius_mm": 45.0,
+   "triangles": 1920,
+   "taste": null,
+   "vision_rgbu": [
+    0.55,
+    0.62,
+    0.7,
+    0.3
+   ],
+   "ripenable": false,
+   "notes": "Glass petri dish, 90 x 14 mm, alpha-blended. Wall 1 mm, floor 1.1 mm."
+  },
+  "agar_disc": {
+   "file": "agar_disc.glb",
+   "presets": [
+    "lab"
+   ],
+   "size_mm": [
+    87.9,
+    4.35,
+    87.9
+   ],
+   "footprint_radius_mm": 43.95,
+   "triangles": 800,
+   "taste": {
+    "sugar": 0.2,
+    "water": 0.85,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.7,
+    0.52,
+    0.15,
+    0.1
+   ],
+   "ripenable": false,
+   "notes": "Agar fill for petri_dish: place at the dish position, 1.1 mm up (on the dish floor)."
+  },
+  "drop_s": {
+   "file": "drop_s.glb",
+   "presets": [
+    "lab",
+    "picnic",
+    "kitchen"
+   ],
+   "size_mm": [
+    1.6,
+    0.65,
+    1.6
+   ],
+   "footprint_radius_mm": 0.8,
+   "triangles": 432,
+   "taste": {
+    "sugar": 0.0,
+    "water": 1.0,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.45,
+    0.5,
+    0.55,
+    0.25
+   ],
+   "ripenable": false,
+   "notes": "Water drop, 1.6 mm. For a sugar drop keep the mesh and change the taste."
+  },
+  "drop_m": {
+   "file": "drop_m.glb",
+   "presets": [
+    "lab",
+    "picnic",
+    "kitchen"
+   ],
+   "size_mm": [
+    3.0,
+    1.21,
+    3.0
+   ],
+   "footprint_radius_mm": 1.5,
+   "triangles": 432,
+   "taste": {
+    "sugar": 0.0,
+    "water": 1.0,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.45,
+    0.5,
+    0.55,
+    0.25
+   ],
+   "ripenable": false,
+   "notes": "Water drop, 3 mm."
+  },
+  "drop_l": {
+   "file": "drop_l.glb",
+   "presets": [
+    "lab",
+    "picnic",
+    "kitchen"
+   ],
+   "size_mm": [
+    5.2,
+    1.89,
+    5.2
+   ],
+   "footprint_radius_mm": 2.6,
+   "triangles": 432,
+   "taste": {
+    "sugar": 0.0,
+    "water": 1.0,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.45,
+    0.5,
+    0.55,
+    0.25
+   ],
+   "ripenable": false,
+   "notes": "Water drop, 5 mm."
+  },
+  "plate": {
+   "file": "plate.glb",
+   "presets": [
+    "picnic"
+   ],
+   "size_mm": [
+    110.0,
+    11.8,
+    110.0
+   ],
+   "footprint_radius_mm": 55.0,
+   "triangles": 3168,
+   "taste": null,
+   "vision_rgbu": [
+    0.85,
+    0.84,
+    0.8,
+    0.15
+   ],
+   "ripenable": false,
+   "notes": "Porcelain side plate, 110 mm, cobalt rim line. Rim 11.8 mm high."
+  },
+  "wine_glass_base": {
+   "file": "wine_glass_base.glb",
+   "presets": [
+    "picnic"
+   ],
+   "size_mm": [
+    70.0,
+    65.4,
+    70.0
+   ],
+   "footprint_radius_mm": 35.0,
+   "triangles": 2464,
+   "taste": null,
+   "vision_rgbu": [
+    0.55,
+    0.62,
+    0.7,
+    0.3
+   ],
+   "ripenable": false,
+   "notes": "Foot and stem of a wine glass (bowl left out so it does not block the top-down camera)."
+  },
+  "blueberry": {
+   "file": "blueberry.glb",
+   "presets": [
+    "picnic"
+   ],
+   "size_mm": [
+    10.4,
+    8.4,
+    10.4
+   ],
+   "footprint_radius_mm": 5.2,
+   "triangles": 952,
+   "taste": {
+    "sugar": 0.5,
+    "water": 0.6,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.1,
+    0.12,
+    0.25,
+    0.3
+   ],
+   "ripenable": true,
+   "notes": "Blueberry; the waxy bloom reflects UV. Ripenable."
+  },
+  "raspberry": {
+   "file": "raspberry.glb",
+   "presets": [
+    "picnic",
+    "orchard"
+   ],
+   "size_mm": [
+    17.81,
+    18.8,
+    17.54
+   ],
+   "footprint_radius_mm": 9.14,
+   "triangles": 3248,
+   "taste": {
+    "sugar": 0.55,
+    "water": 0.7,
+    "bitter": 0.05
+   },
+   "vision_rgbu": [
+    0.55,
+    0.04,
+    0.08,
+    0.05
+   ],
+   "ripenable": true,
+   "notes": "Raspberry. Ripenable."
+  },
+  "strawberry": {
+   "file": "strawberry.glb",
+   "presets": [
+    "kitchen",
+    "picnic"
+   ],
+   "size_mm": [
+    34.7,
+    21.72,
+    21.16
+   ],
+   "footprint_radius_mm": 18.56,
+   "triangles": 2100,
+   "taste": {
+    "sugar": 0.6,
+    "water": 0.7,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.62,
+    0.03,
+    0.04,
+    0.05
+   ],
+   "ripenable": true,
+   "notes": "Strawberry lying on its side. Ripenable (grey mould = Botrytis look)."
+  },
+  "plum": {
+   "file": "plum.glb",
+   "presets": [
+    "orchard",
+    "kitchen",
+    "picnic"
+   ],
+   "size_mm": [
+    42.22,
+    49.27,
+    39.56
+   ],
+   "footprint_radius_mm": 21.61,
+   "triangles": 1416,
+   "taste": {
+    "sugar": 0.65,
+    "water": 0.65,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.18,
+    0.07,
+    0.22,
+    0.22
+   ],
+   "ripenable": true,
+   "notes": "Plum standing on its base; bloom reflects some UV. Ripenable."
+  },
+  "melon_slice": {
+   "file": "melon_slice.glb",
+   "presets": [
+    "picnic",
+    "kitchen"
+   ],
+   "size_mm": [
+    80.76,
+    35.61,
+    31.77
+   ],
+   "footprint_radius_mm": 40.87,
+   "triangles": 2880,
+   "taste": {
+    "sugar": 0.7,
+    "water": 0.85,
+    "bitter": 0.0
+   },
+   "vision_rgbu": [
+    0.85,
+    0.4,
+    0.12,
+    0.05
+   ],
+   "ripenable": true,
+   "notes": "Cantaloupe crescent, rind down, seeds scooped. Long: use footprint_box for collision. Ripenable.",
+   "footprint_box_mm": [
+    80.76,
+    31.77
+   ]
+  }
+ },
+ "presets": {
+  "kitchen": {
+   "ground": "kitchen_wood",
+   "props": [
+    "cutting_board",
+    "ceramic_bowl",
+    "cider_puddle",
+    "crumbs",
+    "drop_m"
+   ],
+   "fruit": [
+    "strawberry",
+    "plum",
+    "melon_slice"
+   ],
+   "kenney_food": [
+    "apple",
+    "banana",
+    "orange"
+   ]
+  },
+  "orchard": {
+   "ground": "orchard_soil",
+   "props": [
+    "leaf_apple",
+    "leaf_oak",
+    "leaf_maple",
+    "twig",
+    "pebble_a",
+    "pebble_b",
+    "pebble_c"
+   ],
+   "fruit": [
+    "apple_half",
+    "plum",
+    "raspberry"
+   ],
+   "kenney_food": [
+    "apple",
+    "pear",
+    "mushroom"
+   ]
+  },
+  "lab": {
+   "ground": "lab_bench",
+   "props": [
+    "petri_dish",
+    "agar_disc",
+    "drop_s",
+    "drop_m",
+    "drop_l"
+   ],
+   "fruit": [],
+   "kenney_food": [
+    "banana"
+   ]
+  },
+  "picnic": {
+   "ground": "picnic_gingham",
+   "props": [
+    "plate",
+    "wine_glass_base",
+    "crumbs",
+    "drop_s"
+   ],
+   "fruit": [
+    "strawberry",
+    "blueberry",
+    "raspberry",
+    "melon_slice"
+   ],
+   "kenney_food": [
+    "grapes",
+    "apple-half"
+   ]
+  }
+ },
+ "ripen": {
+  "stages": [
+   "fresh",
+   "ripe",
+   "fermenting",
+   "mouldy"
+  ],
+  "t": "continuous 0..3; js/view/ripen.js makeRipenable(model).set(t) does the look",
+  "taste_per_stage": {
+   "sugar": [
+    0.7,
+    1.0,
+    0.85,
+    0.4
+   ],
+   "water": [
+    1.0,
+    1.0,
+    1.1,
+    0.6
+   ],
+   "bitter_add": [
+    0.0,
+    0.0,
+    0.1,
+    0.6
+   ]
+  },
+  "taste_rule": "sugar *= lerp(sugar); water *= lerp(water); bitter += lerp(bitter_add)  (use lerpStages from ripen.js)",
+  "vision_rgbu_multiplier_per_stage": [
+   [
+    1.08,
+    1.1,
+    1.02,
+    1.0
+   ],
+   [
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    0.62,
+    0.5,
+    0.4,
+    1.1
+   ],
+   [
+    0.75,
+    0.75,
+    0.72,
+    1.6
+   ]
+  ],
+  "odour_hint": "fermenting/mouldy fruit smell more of ethanol / acetic acid (e.g. the chemistry's vinegar or moldy_fruit profiles)"
+ }
+}
