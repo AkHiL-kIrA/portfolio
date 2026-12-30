@@ -36,6 +36,7 @@ const trace = [new Float32Array(HIST), new Float32Array(HIST)], swipeTicks = [[]
 let head = 0, ticks = 0;
 const swipeAnim = { t0: -1 };
 let viewFly = 0;
+let likeCount = 0, clipLiked = false, mn9Above = 0, likeArmed = true, likePopTimer = 0;
 let liveMode = null; // null | 'screen' | 'file'
 let liveStream = null;
 let liveFileUrl = null;
@@ -65,9 +66,26 @@ srcPick.appendChild(grp);
 
 const session = new ReelSession(world, CLIPS, { seed, onEnd: (e) => {
   if (!e.full) swipeTicks[e.fly].push(ticks);
-  if (e.fly === viewFly && !liveMode) { showVerdict(e); if (!e.full) swipeAnim.t0 = performance.now(); }
+  if (e.fly === viewFly && !liveMode) {
+    if (e.full && !clipLiked) triggerLike('Watched fully');
+    showVerdict(e);
+    if (!e.full) swipeAnim.t0 = performance.now();
+  }
+  if (e.fly === viewFly) { clipLiked = false; $('b-like').classList.remove('liked'); }
   statsDirty = true;
 } });
+
+function triggerLike(reason) {
+  clipLiked = true;
+  likeCount++;
+  $('r-likes').textContent = likeCount;
+  const btn = $('b-like');
+  btn.classList.add('liked', 'pop');
+  clearTimeout(likePopTimer);
+  likePopTimer = setTimeout(() => btn.classList.remove('pop'), 350);
+  if (reason) showVerdict({ full: true, liked: true, reason });
+}
+$('b-like').onclick = () => triggerLike('Manual like');
 
 // Filter-aware next clip helper (when user picks a category or clip)
 function applySourceFilter() {
@@ -110,6 +128,16 @@ sim.onTick = () => {
   } else {
     session.tick(sim, TICK_S);
   }
+  // Biological like signal: MN9 (proboscis/feeding motor) rising +1.5 Hz above its 20 s baseline
+  const m0 = sim.flies[0].motor;
+  const mn9Ex = (m0.signals?.MN9 || 0) - (m0.baseline?.MN9 || 0);
+  if (m0.t >= 3 && mn9Ex > 1.5) {
+    mn9Above += TICK_S;
+    if (likeArmed && mn9Above >= 0.1 && viewFly === 0) {
+      likeArmed = false;
+      if (!clipLiked || liveMode) triggerLike('MN9 proboscis +1.5 Hz');
+    }
+  } else { mn9Above = 0; likeArmed = true; }
   for (let i = 0; i < 2; i++) trace[i][head] = session.feeds[i].readout.excess;
   head = (head + 1) % HIST; ticks++;
 };
@@ -257,10 +285,12 @@ function syncVideo() {
 let verdictTimer = 0;
 function showVerdict(e) {
   const el = $('verdict');
-  el.className = `verdict show${e.full ? '' : ' swiped'}`;
-  el.innerHTML = e.live
-    ? `Swiped!<small>motor urge triggered</small>`
-    : (e.full ? `Watched fully<small>${e.duration.toFixed(1)} s</small>` : `Swiped at ${e.watched.toFixed(1)} s<small>of ${e.duration.toFixed(1)} s</small>`);
+  el.className = `verdict show${e.full && !e.liked ? '' : ' swiped'}`;
+  el.innerHTML = e.liked
+    ? `♥ Liked!<small>${esc(e.reason || 'Satisfied')}</small>`
+    : (e.live
+      ? `Swiped!<small>motor urge triggered</small>`
+      : (e.full ? `Watched fully<small>${e.duration.toFixed(1)} s</small>` : `Swiped at ${e.watched.toFixed(1)} s<small>of ${e.duration.toFixed(1)} s</small>`));
   clearTimeout(verdictTimer); verdictTimer = setTimeout(() => el.classList.remove('show'), 1400);
 }
 
