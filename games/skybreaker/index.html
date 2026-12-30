@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skybreaker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%2319b3a3%22/%3E%3C/svg%3E">
+<style>
+  html, body { margin: 0; height: 100%; background: #9fb4c8; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; }
+  #game { cursor: crosshair; }
+  #mp-ui { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 12; display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; background: rgba(14, 20, 30, 0.78); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px;
+    padding: 8px 12px; color: #e6ecf2; font: 500 13px "Segoe UI", system-ui, sans-serif; backdrop-filter: blur(8px); }
+  #mp-ui[hidden] { display: none; }
+  #mp-ui input, #mp-ui select { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; color: #fff;
+    padding: 5px 8px; font: inherit; }
+  #mp-ui input { width: 110px; }
+  #mp-ui button { background: #19b3a3; color: #081018; border: 0; border-radius: 6px; padding: 6px 11px; font: 700 12.5px inherit; cursor: pointer; }
+  #mp-ui button.sec { background: rgba(255,255,255,0.14); color: #e6ecf2; }
+  #mp-status { color: #9ff4ff; font-size: 12px; }
+</style>
+  <script type="module" crossorigin src="./assets/index-B2cnT_8P.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="game"></canvas>
+<div id="mp-ui" hidden>
+  <select id="mp-mode" aria-label="Game mode">
+    <option value="save" style="color:#000">Save Civilian (PvP)</option>
+    <option value="free" style="color:#000">Free Roam</option>
+  </select>
+  <label style="display:flex;align-items:center;gap:4px;font-size:12px;">Max Dmg <input id="mp-dmglimit" type="number" min="1" max="200" value="15" style="width:54px"></label>
+  <input id="mp-name" placeholder="Hero name" maxlength="16" value="Skybreaker">
+  <input id="mp-room" placeholder="Room code" maxlength="16">
+  <button id="mp-host" type="button">Host P2P</button>
+  <button id="mp-join" type="button" class="sec">Join</button>
+  <button id="mp-copy" type="button" class="sec" hidden>Copy link</button>
+  <span id="mp-status"></span>
+</div>
+</body>
+</html>
