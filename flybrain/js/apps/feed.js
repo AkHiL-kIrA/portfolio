@@ -6,6 +6,7 @@ import { EyeView } from '../view/hud.js';
 import { colors, rgba } from '../view/theme.js';
 import { Simulation, TICK_S } from '../fly/sim.js';
 import { PhoneWorld, ReelSession, loadClips, PHONE, SWIPE } from '../fly/phoneworld.js';
+import { loadGradedOL, GradedOpticLobe } from '../brain/graded.js';
 import { buildRoom, SittingFly } from './feed-fly.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,9 +20,10 @@ new ResizeObserver(([e]) => document.documentElement.style.setProperty('--tb-h',
 
 const data = await boot('Brain feed', 'A fruit fly sits in a chair and scrolls short videos. Its whole brain runs live in your browser, and only its own motor neurons decide when to swipe.');
 const step = document.querySelector('.boot .step'), bar = document.querySelector('.boot .progress > i');
-if (step) step.textContent = 'Loading 18 short videos as the fly will see them';
+if (step) step.textContent = 'Loading short videos as the fly will see them';
 const meta = await loadClips(assetUrl('assets/feed'), (f) => { if (bar) bar.style.width = `${Math.round(f * 100)}%`; });
 const CLIPS = meta.clips, CATS = [...new Set(CLIPS.map((c) => c.category))];
+if (step) step.textContent = `Loaded ${CLIPS.length} clips`;
 
 const seed = Q.has('seed') ? +Q.get('seed') : (Math.random() * 1e9) >>> 0;
 const world = new PhoneWorld(data.meta.chemistry, { flies: 2, eye: meta.eye });
@@ -64,8 +66,68 @@ for (const c of CLIPS) {
 }
 srcPick.appendChild(grp);
 
+// Algorithmic feed weights + opt-in shortcut cues
+const algoWeights = Object.fromEntries(CATS.map((c) => [c, 1.0]));
+let cuesOn = false;
+let gradedOL = null, gradedLoading = false;
+const origSubmit = sim.brain.submit.bind(sim.brain);
+sim.brain.submit = (ms) => { gradedOL?.flush(sim); return origSubmit(ms); };
+
+// Hook world smell/taste for opt-in Shortcut Cues (only active when b-cues is ON)
+const CHEMS = data.meta.chemistry.chemicals;
+const chemIdx = Object.fromEntries(CHEMS.map((c, i) => [c, i]));
+const cueOdor = new Float32Array(CHEMS.length);
+const origOdorAt = world.odorAt.bind(world);
+const origTasteAt = world.tasteAt.bind(world);
+function setChem(name, v) { const i = chemIdx[name]; if (i !== undefined) cueOdor[i] = v; }
+world.odorAt = (x, y) => {
+  if (!cuesOn || Math.round(x / 200) !== 0) return origOdorAt(x, y);
+  cueOdor.fill(0);
+  const cat = session.feeds[0]?.clip?.category || '';
+  if (cat === 'ripe fruit' || cat === 'food') { setChem('ethyl acetate', 0.55); setChem('isoamyl acetate', 0.45); }
+  else if (cat === 'rotting fruit') { setChem('ethyl butyrate', 0.5); setChem('acetic acid', 0.4); }
+  else if (cat === 'flowers') { setChem('linalool', 0.45); }
+  return cueOdor;
+};
+world.extraOdorAt = (x, y) => {
+  if (!cuesOn || Math.round(x / 200) !== 0) return null;
+  const cat = session.feeds[0]?.clip?.category || '';
+  return cat === 'insects' ? { DA1: 0.55 } : null;
+};
+world.tasteAt = (x, y) => {
+  if (!cuesOn || Math.round(x / 200) !== 0) return origTasteAt(x, y);
+  const cat = session.feeds[0]?.clip?.category || '';
+  if (cat === 'ripe fruit') return { sugar: 0.5, water: 0.3, bitter: 0, name: 'fruit cue' };
+  if (cat === 'food') return { sugar: 0.42, water: 0.3, bitter: 0, name: 'food cue' };
+  if (cat === 'rotting fruit' || cat === 'flowers') return { sugar: 0.3, water: 0.2, bitter: 0, name: 'nectar cue' };
+  if (cat === 'looming & fast' || cat === 'night') return { sugar: 0, water: 0, bitter: 0.35, name: 'threat cue' };
+  return null;
+};
+
+function pickAlgoClip() {
+  if (Math.random() < 0.15) return CLIPS[Math.floor(Math.random() * CLIPS.length)];
+  const total = CATS.reduce((s, c) => s + algoWeights[c], 0);
+  let r = Math.random() * total, chosenCat = CATS[0];
+  for (const c of CATS) { r -= algoWeights[c]; if (r <= 0) { chosenCat = c; break; } }
+  const pool = CLIPS.filter((c) => c.category === chosenCat);
+  return pool[Math.floor(Math.random() * pool.length)] || CLIPS[0];
+}
+
 const session = new ReelSession(world, CLIPS, { seed, onEnd: (e) => {
   if (!e.full) swipeTicks[e.fly].push(ticks);
+  if (e.fly === 0 && !liveMode) {
+    const curW = algoWeights[e.category] || 1;
+    if (e.full || clipLiked) algoWeights[e.category] = Math.min(8, curW * 1.45);
+    else if (e.frac < 0.45) algoWeights[e.category] = Math.max(0.2, curW * 0.72);
+    if (srcPick.value === 'algo') {
+      const nextClip = pickAlgoClip();
+      for (let i = 0; i < 2; i++) {
+        session.feeds[i].clip = nextClip;
+        world.phones[i].load(nextClip.eyeFrames, nextClip.duration);
+      }
+      shownKey = '';
+    }
+  }
   if (e.fly === viewFly && !liveMode) {
     if (e.full && !clipLiked) triggerLike('Watched fully');
     showVerdict(e);
@@ -92,7 +154,8 @@ function applySourceFilter() {
   const v = srcPick.value;
   if (liveMode) return;
   let pool = CLIPS;
-  if (v.startsWith('cat:')) pool = CLIPS.filter((c) => c.category === v.slice(4));
+  if (v === 'algo') pool = [pickAlgoClip()];
+  else if (v.startsWith('cat:')) pool = CLIPS.filter((c) => c.category === v.slice(4));
   else if (v.startsWith('clip:')) pool = CLIPS.filter((c) => c.id === v.slice(5));
   const pick = pool[Math.floor(Math.random() * pool.length)] || CLIPS[0];
   for (let i = 0; i < 2; i++) {
@@ -101,7 +164,7 @@ function applySourceFilter() {
   }
   shownKey = '';
 }
-srcPick.onchange = () => { if (liveMode) stopLiveSource(); applySourceFilter(); };
+srcPick.onchange = () => { if (liveMode) stopLiveSource(); applySourceFilter(); statsDirty = true; };
 $('b-next').onclick = () => {
   if (liveMode) stopLiveSource();
   if (srcPick.value === 'all') {
@@ -395,6 +458,15 @@ function renderStats() {
   $('verdict-note').textContent = n < 10
     ? `Comparing video vs screen-off twin (${n}/10 clips).`
     : `${Number.isFinite(p) && p < 0.05 ? 'Differs from' : 'Same as'} screen-off twin (${d >= 0 ? '+' : '−'}${Math.abs(d * 100).toFixed(0)}%, p=${p.toFixed(2)}).`;
+  const algoEl = $('algo-note');
+  if (srcPick.value === 'algo') {
+    const top = [...CATS].sort((a, b) => algoWeights[b] - algoWeights[a]).slice(0, 3)
+      .map((c) => `${c} (${algoWeights[c].toFixed(1)}×)`).join(', ');
+    algoEl.hidden = false;
+    algoEl.textContent = `Algorithm top picks: ${top}`;
+  } else {
+    algoEl.hidden = true;
+  }
   const hist = session.feeds[viewFly].log.slice(-8);
   $('history').innerHTML = hist.map((x) => `<li class="${x.full ? 'full' : 'swiped'}" title="${esc(byId[x.id].title)}"><i style="height:${Math.max(6, x.frac * 100)}%"></i><span>${x.watched.toFixed(0)}s</span></li>`).join('');
 }
@@ -524,6 +596,43 @@ $('b-twin').onclick = () => {
   $('reel').setAttribute('aria-label', viewFly ? "The twin's phone (screen off)" : "The fly's phone");
   shownKey = ''; statsDirty = true;
   toast(viewFly ? 'Showing screen-off control fly' : 'Showing video fly');
+};
+
+$('b-graded').onclick = async () => {
+  if (gradedLoading) return;
+  if (!gradedOL) {
+    gradedLoading = true;
+    $('b-graded').textContent = 'Loading optic lobe…';
+    try {
+      const gdata = await loadGradedOL(assetUrl('data'));
+      gradedOL = new GradedOpticLobe(sim.brain, gdata, { enabled: true });
+      press('b-graded', true);
+      $('b-graded').textContent = 'Graded optic lobe';
+      $('path-note').textContent = 'Graded flyvis optic lobe ON (model addition): motion & looming cross the medulla.';
+      $('path-note').classList.remove('limit');
+      toast('Graded flyvis optic lobe ON: visual motion & looming now reach the brain');
+    } catch (err) {
+      console.error(err);
+      $('b-graded').textContent = 'Graded optic lobe';
+      toast('Could not load graded optic lobe');
+    } finally {
+      gradedLoading = false;
+    }
+    return;
+  }
+  gradedOL.enabled = !gradedOL.enabled;
+  press('b-graded', gradedOL.enabled);
+  $('path-note').textContent = gradedOL.enabled
+    ? 'Graded flyvis optic lobe ON (model addition): motion & looming cross the medulla.'
+    : 'Default spiking model: vision stops at the medulla unless Graded optic lobe is ON.';
+  $('path-note').classList.toggle('limit', !gradedOL.enabled);
+  toast(gradedOL.enabled ? 'Graded optic lobe ON' : 'Graded optic lobe OFF (default spiking model)');
+};
+
+$('b-cues').onclick = () => {
+  cuesOn = !cuesOn;
+  press('b-cues', cuesOn);
+  toast(cuesOn ? 'Shortcut cues ON (model assumption): clip category drives smell & taste' : 'Shortcut cues OFF (vision only)');
 };
 
 sim.start();

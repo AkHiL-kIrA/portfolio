@@ -47,6 +47,7 @@
     <div class="source-row">
       <select id="src-pick" aria-label="Choose what the fly watches">
         <option value="all">All clips (shuffled)</option>
+        <option value="algo">Algorithmic (learns from fly)</option>
       </select>
       <button id="b-next" type="button" title="Skip to next clip">Next</button>
       <button id="b-share" type="button" title="Share your screen for the fly to watch">Share screen</button>
@@ -119,13 +120,14 @@
     <div id="cats" class="cats"></div>
     <dl class="facts2 num" id="facts"></dl>
     <p class="note" id="verdict-note"></p>
+    <p class="note" id="algo-note" hidden></p>
   </section>
 
   <section class="panel" style="--ch: var(--vision)" aria-labelledby="h-path">
     <h2 id="h-path">Signal path (Hz)</h2>
     <div class="colhead path"><span></span><span>video</span><span>off</span></div>
     <div id="path"></div>
-    <p class="note limit">Vision stops at the medulla in this model, so swipes reflect flicker/noise rather than clip meaning.</p>
+    <p class="note limit" id="path-note">Default spiking model: vision stops at the medulla unless Graded optic lobe is ON.</p>
   </section>
 </aside>
 
@@ -136,6 +138,8 @@
   </div>
   <span class="sep"></span>
   <button id="b-eye" class="on" aria-pressed="true" title="Feed the image to lamina columns whose photoreceptors are not traced">Complete eye</button>
+  <button id="b-graded" aria-pressed="false" title="Opt-in flyvis graded optic lobe (lets visual motion & looming cross the medulla)">Graded optic lobe</button>
+  <button id="b-cues" aria-pressed="false" title="Opt-in model shortcut: map clip category to smell/taste cues (like online demos)">Shortcut cues</button>
   <button id="b-twin" aria-pressed="false" title="Show the control fly: same brain, same feed, phone screen off">Show twin's phone</button>
 </nav>
 

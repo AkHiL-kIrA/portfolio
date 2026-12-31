@@ -1,0 +1,24 @@
+{
+ "nReal": 64718,
+ "nT": 73568,
+ "nEdges": 1274114,
+ "nCols": 1770,
+ "nUsedCols": 1764,
+ "dtMs": 2.0,
+ "gainHz": 300.0,
+ "rMaxHz": 150.0,
+ "clampMv": -10.0,
+ "spectralSum": 0.9076923076923076,
+ "sizes": {
+  "indptr": 73569,
+  "pre": 1274114,
+  "w": 1274114,
+  "tau": 73568,
+  "vrest": 73568,
+  "ref": 64718,
+  "realIdx": 64718,
+  "photoIdx": 5310,
+  "origBias": 64718,
+  "usedCols": 1764
+ }
+}
